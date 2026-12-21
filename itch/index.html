@@ -318,7 +318,7 @@ function setLang(l){
   LANG=l==='en'?'en':'ru'; try{localStorage.setItem('fabrikant-lang',LANG);}catch(e){}
   applyStatic();
 }
-var T=16, VW=320, VH=192, DAY=1080, TSC=3, DK=DAY/45, STEP=0.1, SAVE_KEY='fabrikant1800-v3';
+var T=16, FT=24, VW=320, VH=192, DAY=1080, TSC=3, DK=DAY/45, STEP=0.1, SAVE_KEY='fabrikant1800-v3';
 var DX=[0,1,0,-1], DY=[-1,0,1,0], ARROW=['↑','→','↓','←'];
 var FN=['Томас','Уильям','Джон','Эдмунд','Генри','Сара','Мэри','Элиза','Джейн','Анна','Джозеф','Чарльз'];
 var FS=['Бэнкс','Купер','Хартли','Фостер','Тейлор','Блэк','Милн','Хоуп','Райт','Эшворт'];
@@ -454,6 +454,8 @@ function fineClamp(){ var f=fineS(); ['yarn','cloth'].forEach(function(p){ f[p]=
 function hasMachV(v){ var f=false; forCells(function(c){ if(c.v===v)f=true; }); return f; }
 function erase(x,y){ var c=cell(x,y); if(!c)return; S.money+=DEF[defKey(c)].cost*0.5; S.grid[y][x]=null; }
 
+/* tile size of the current scene: the mill floor uses bigger cells */
+function TS(){ return P&&P.sc==='factory'?FT:T; }
 /* ---------- simulation ---------- */
 function computePower(){
   var claimed={}, seen={}; S.pcap=0; S.puse=0;
@@ -1335,14 +1337,14 @@ function factoryScene(){
       if(tx<0||ty<0||tx>=w||ty>=h)return true; if(ty<2||tx===0||tx===w-1)return true; if(ty===h-1)return tx!==dx;
       var c=cell(tx-1,ty-2); return !!(c&&DEF[c.type].solid);
     },
-    warps:[{x:dx,y:h-1,to:'village',sx:S.inG?18*T+8:456,sy:S.inG?29*T+12:318,d:0}], inter:[]};
+    warps:[{x:dx,y:h-1,to:'village',sx:S.inG?296:456,sy:S.inG?476:318,d:0}], inter:[]};
   FCACHE={key:key,sc:sc}; return sc;
 }
 function getScene(n){ if(n==='factory')return factoryScene(); return SCN[n]||(SCN[n]=(n==='village'?buildVillage():n==='yard'?buildYard():n==='casino'?buildCasino():buildHome())); }
 
 /* ---------- drawing the world ---------- */
 function camFor(sc){
-  var wp=sc.w*T, hp=sc.h*T, cpx=P.x, cpy=P.y; if(ANIM){ cpx=6*T; cpy=7*T; }
+  var wp=sc.w*TS(), hp=sc.h*TS(), cpx=P.x, cpy=P.y; if(ANIM){ cpx=6*T; cpy=7*T; }
   camX=wp<=VW?-Math.round((VW-wp)/2):Math.max(0,Math.min(wp-VW,Math.round(cpx-VW/2)));
   camY=hp<=VH?-Math.round((VH-hp)/2):Math.max(0,Math.min(hp-VH+(DLG==='npc'?38:0),Math.round(cpy-12-VH/2+(DLG==='npc'?38:0))));
 }
@@ -3580,10 +3582,10 @@ function hideJoy(){ var j=joyEl(); if(j)j.hidden=true; }
 function knob(x,y){ var k=document.querySelector('#joy b'); if(k)k.style.transform='translate('+Math.round(x*38)+'px,'+Math.round(y*38)+'px)'; }
 
 /* ---- path finding over scene tiles ---- */
-function tileOk(sc,tx,ty){ return tx>=0&&ty>=0&&tx<sc.w&&ty<sc.h&&canStand(sc,tx*T+8,ty*T+10); }
+function tileOk(sc,tx,ty){ return tx>=0&&ty>=0&&tx<sc.w&&ty<sc.h&&canStand(sc,tx*TS()+(TS()>>1),ty*TS()+10); }
 function isWarp(sc,tx,ty){ for(var i=0;i<sc.warps.length;i++){ var w=sc.warps[i]; if(w.x===tx&&w.y===ty&&(!w.req||w.req()))return true; } return false; }
 function mobPath(sc,goalFn){
-  var sx=Math.floor(P.x/T), sy=Math.floor((P.y-1)/T), W=sc.w, H=sc.h, prev=new Int32Array(W*H).fill(-2), q=[sy*W+sx], h=0;
+  var sx=Math.floor(P.x/TS()), sy=Math.floor((P.y-1)/TS()), W=sc.w, H=sc.h, prev=new Int32Array(W*H).fill(-2), q=[sy*W+sx], h=0;
   prev[sy*W+sx]=-1;
   while(h<q.length){ var id=q[h++], x=id%W, y=(id/W)|0;
     if(goalFn(x,y)){ var p=[], c=id; while(c>=0){ p.push([c%W,(c/W)|0]); c=prev[c]; } return p.reverse(); }
@@ -3594,19 +3596,19 @@ function mobPath(sc,goalFn){
 function tapWorld(cx,cy){ var r=cvs.getBoundingClientRect(); return [(cx-r.left)/r.width*VW+camX,(cy-r.top)/r.height*VH+camY]; }
 function tapAt(cx,cy){
   var w=tapWorld(cx,cy), wx=w[0], wy=w[1], sc=getScene(P.sc);
-  if(P.sc==='factory'){ var gx=Math.floor(wx/T)-1, gy=Math.floor(wy/T)-2, c=cell(gx,gy); if(c&&(c.type==='gate'||c.type==='dock')){ useTool(gx,gy); update(); return; } }
-  var best=null, bd=1.4*T;
-  sc.inter.forEach(function(it){ if(it.show&&!it.show())return; var d=Math.hypot(it.x*T-wx,it.y*T-wy); if(d<bd){ bd=d; best={it:it,x:it.x*T,y:it.y*T,r:it.r*T}; } });
+  if(P.sc==='factory'){ var gx=Math.floor(wx/TS())-1, gy=Math.floor(wy/TS())-2, c=cell(gx,gy); if(c&&(c.type==='gate'||c.type==='dock')){ useTool(gx,gy); update(); return; } }
+  var best=null, bd=1.4*TS();
+  sc.inter.forEach(function(it){ if(it.show&&!it.show())return; var d=Math.hypot(it.x*TS()-wx,it.y*TS()-wy); if(d<bd){ bd=d; best={it:it,x:it.x*TS(),y:it.y*TS(),r:it.r*TS()}; } });
   if(P.sc==='village')NPCS.forEach(function(n){ if(n.hid)return; var d=Math.hypot(n.x-wx,n.y-12-wy); if(d<16&&d<bd){ bd=d; best={npc:n}; } });
   var path=null;
-  if(best&&best.it){ path=mobPath(sc,function(x,y){ return Math.hypot(x*T+8-best.x,y*T+6-best.y)<=best.r-1; }); }
-  else if(best&&best.npc){ var n=best.npc; path=mobPath(sc,function(x,y){ return Math.hypot(x*T+8-n.x,y*T+10-n.y)<=18; }); }
-  if(!path){ best=null; var gx2=Math.floor(wx/T), gy2=Math.floor(wy/T), bestD=1e9, goal=null;
-    for(var y=Math.max(0,gy2-3);y<=Math.min(sc.h-1,gy2+3);y++)for(var x=Math.max(0,gx2-3);x<=Math.min(sc.w-1,gx2+3);x++){ if(!tileOk(sc,x,y)&&!isWarp(sc,x,y))continue; var d2=Math.hypot(x*T+8-wx,y*T+10-wy); if(d2<bestD){ bestD=d2; goal=[x,y]; } }
+  if(best&&best.it){ path=mobPath(sc,function(x,y){ return Math.hypot(x*TS()+(TS()>>1)-best.x,y*TS()+6-best.y)<=best.r-1; }); }
+  else if(best&&best.npc){ var n=best.npc; path=mobPath(sc,function(x,y){ return Math.hypot(x*TS()+(TS()>>1)-n.x,y*TS()+10-n.y)<=18; }); }
+  if(!path){ best=null; var gx2=Math.floor(wx/TS()), gy2=Math.floor(wy/TS()), bestD=1e9, goal=null;
+    for(var y=Math.max(0,gy2-3);y<=Math.min(sc.h-1,gy2+3);y++)for(var x=Math.max(0,gx2-3);x<=Math.min(sc.w-1,gx2+3);x++){ if(!tileOk(sc,x,y)&&!isWarp(sc,x,y))continue; var d2=Math.hypot(x*TS()+(TS()>>1)-wx,y*TS()+10-wy); if(d2<bestD){ bestD=d2; goal=[x,y]; } }
     if(goal)path=mobPath(sc,function(x,y){ return x===goal[0]&&y===goal[1]; }); }
   if(!path)return;
-  var pts=path.slice(1).map(function(p){ return [p[0]*T+8,p[1]*T+10]; });
-  if(!best&&pts.length){ var last=path[path.length-1]; if(isWarp(sc,last[0],last[1]))pts[pts.length-1]=[last[0]*T+8,last[1]*T+12]; }
+  var pts=path.slice(1).map(function(p){ return [p[0]*TS()+(TS()>>1),p[1]*TS()+10]; });
+  if(!best&&pts.length){ var last=path[path.length-1]; if(isWarp(sc,last[0],last[1]))pts[pts.length-1]=[last[0]*TS()+(TS()>>1),last[1]*TS()+12]; }
   PATH={pts:pts,i:0,sc:P.sc,act:best,stuck:0,lx:P.x,ly:P.y};
   TAPMK={x:pts.length?pts[pts.length-1][0]:P.x,y:pts.length?pts[pts.length-1][1]:P.y,t:0.9};
   if(!pts.length)pathDone();
@@ -3633,7 +3635,7 @@ function drawMobMarks(t){
 }
 
 /* ---- factory placement on touch: tap = preview + confirm, drag = paint ---- */
-function fTile(e){ var w=tapWorld(e.clientX,e.clientY); return [Math.floor(w[0]/T)-1,Math.floor(w[1]/T)-2]; }
+function fTile(e){ var w=tapWorld(e.clientX,e.clientY); return [Math.floor(w[0]/TS())-1,Math.floor(w[1]/TS())-2]; }
 function fStart(e){ hideConf(); var t=fTile(e); FPD={x:t[0],y:t[1],last:t,painted:false,id:e.pointerId}; HOV=[t[0],t[1]]; try{ e.target.setPointerCapture(e.pointerId); }catch(_){} }
 function fMove(e){
   if(!FPD||e.pointerId!==FPD.id)return; var t=fTile(e); if(t[0]===FPD.last[0]&&t[1]===FPD.last[1])return;
@@ -3647,7 +3649,7 @@ function showConf(gx,gy){
   var sc=getScene('factory'); if(gx<0||gy<0||gx>=sc.w-2||gy>=sc.h-3){ HOV=null; return; }
   FCONF={x:gx,y:gy}; HOV=[gx,gy];
   var el=document.getElementById('fconf'), r=cvs.getBoundingClientRect(), st=document.getElementById('stage').getBoundingClientRect();
-  var sx=((gx+1)*T+8-camX)/VW*r.width+r.left-st.left, sy=((gy+2)*T-camY)/VH*r.height+r.top-st.top;
+  var sx=((gx+1)*FT+FT/2-camX)/VW*r.width+r.left-st.left, sy=((gy+2)*FT-camY)/VH*r.height+r.top-st.top;
   el.hidden=false; el.style.left=Math.round(Math.max(4,Math.min(st.width-160,sx-75)))+'px'; el.style.top=Math.round(Math.max(4,sy-58))+'px';
   var lb=el.querySelector('.fcl'); if(lb){ var d=DEF[S.tool]; lb.textContent=S.tool==='erase'?T2('Снести','Demolish'):(d?tx(d.name)+' · '+fmt(d.cost):''); }
   var rb=el.querySelector('[data-f=rot]'); if(rb)rb.hidden=!(DEF[S.tool]&&(S.tool==='belt'||S.tool==='gate'));
@@ -4058,7 +4060,7 @@ function sleep(){ goToBed(false); }
 function inp(){ return {l:keys.ArrowLeft||keys.KeyA||vk.l,r:keys.ArrowRight||keys.KeyD||vk.r,u:keys.ArrowUp||keys.KeyW||vk.u,d:keys.ArrowDown||keys.KeyS||vk.d}; }
 function canStand(sc,x,y){
   var pts=[[x-4,y-1],[x+4,y-1],[x-4,y-5],[x+4,y-5]];
-  for(var i=0;i<4;i++){ if(sc.solid(Math.floor(pts[i][0]/T),Math.floor(pts[i][1]/T)))return false; }
+  for(var i=0;i<4;i++){ if(sc.solid(Math.floor(pts[i][0]/TS()),Math.floor(pts[i][1]/TS())))return false; }
   return true;
 }
 function movePlayer(dt){
@@ -4072,14 +4074,14 @@ function movePlayer(dt){
   if(canStand(sc,P.x+dx,P.y))P.x+=dx;
   if(canStand(sc,P.x,P.y+dy))P.y+=dy;
   P.w+=dt*(run?4.5:3); if(run&&P.sc!=='factory')spendEn(0.1*sp/16,true);
-  var tx=Math.floor(P.x/T), ty=Math.floor((P.y-1)/T);
+  var tx=Math.floor(P.x/TS()), ty=Math.floor((P.y-1)/TS());
   for(var i=0;i<sc.warps.length;i++){ var w=sc.warps[i]; if(w.x===tx&&w.y===ty&&(!w.req||w.req())&&!FADE){FADE={t:0,w:w,done:false};break;} }
 }
 function applyWarp(w){
   if(w.to==='factory'&&S.wantG&&!S.inG){ gSwap(); say(T2('Бывшая фабрика Грейвса: стройте здесь так же, как у себя. Рабочие общие.','The former Graves mill: build here just like at home. Workers are shared.')); } S.wantG=0;
   if(w.to!=='factory'&&S.inG)gSwap();
   P.sc=w.to;
-  if(w.to==='factory'){ var f=getScene('factory'); P.x=f.doorX*T+8; P.y=(f.h-1)*T-2; P.d=1; }
+  if(w.to==='factory'){ var f=getScene('factory'); P.x=f.doorX*FT+FT/2; P.y=(f.h-1)*FT-2; P.d=1; }
   else{ P.x=w.sx; P.y=w.sy; P.d=w.d; }
   HOV=null; renderTools(); save();
   if(P.sc==='factory'){ calTick(); }
@@ -4151,7 +4153,7 @@ document.getElementById('pad').addEventListener('contextmenu',function(e){e.prev
 var downPtr=false;
 function ptrTile(e){
   var r=cvs.getBoundingClientRect(), px=(e.clientX-r.left)/r.width*VW, py=(e.clientY-r.top)/r.height*VH;
-  return [Math.floor((px+camX)/T)-1,Math.floor((py+camY)/T)-2,px];
+  return [Math.floor((px+camX)/TS())-1,Math.floor((py+camY)/TS())-2,px];
 }
 document.getElementById('g').addEventListener('pointerdown',function(e){
   downPtr=true;
@@ -5197,6 +5199,7 @@ function fit(){
 cvs=document.getElementById('g'); ctx=cvs.getContext('2d'); ctx.imageSmoothingEnabled=false;
 S=load(); P=S.pl;
 if(['village','home','yard','factory','casino'].indexOf(P.sc)<0||(P.sc==='factory'&&!S.hall)){P.sc='home';P.x=88;P.y=100;P.d=0;}
+if(P.sc==='factory'){ var f0=getScene('factory'); P.x=f0.doorX*FT+FT/2; P.y=(f0.h-1)*FT-2; }
 ensureGrid(); if(!S.cands||!S.cands.length)S.cands=[genCand(),genCand(),genCand()];
 renderTools(); fit(); window.addEventListener('resize',fit); document.addEventListener('fullscreenchange',function(){setTimeout(fit,50);}); if(window.ResizeObserver)new ResizeObserver(fit).observe(document.getElementById('stage')); update();
 applyStatic(); openDlg('title');
@@ -5225,7 +5228,7 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.__fab={mapShot:function(n,t){ var sc=getScene(n), c=document.createElement('canvas'), o=[ctx,camX,camY,VW,VH,P.sc]; c.width=sc.w*T; c.height=sc.h*T; ctx=c.getContext('2d'); ctx.imageSmoothingEnabled=false; camX=0; camY=0; VW=c.width; VH=c.height; P.sc=n;
+window.__fab={mapShot:function(n,t){ var sc=getScene(n), c=document.createElement('canvas'), o=[ctx,camX,camY,VW,VH,P.sc]; c.width=sc.w*(n==='factory'?FT:T); c.height=sc.h*(n==='factory'?FT:T); ctx=c.getContext('2d'); ctx.imageSmoothingEnabled=false; camX=0; camY=0; VW=c.width; VH=c.height; P.sc=n;
   try{ if(n==='village')drawVillage(sc,t||1); else if(n==='home')drawHome(sc,t||1); else if(n==='yard')drawYard(sc,t||1); else if(n==='casino')drawCasino(sc,t||1); else drawFactory(sc,t||1); } finally{ ctx=o[0]; camX=o[1]; camY=o[2]; VW=o[3]; VH=o[4]; P.sc=o[5]; } return c.toDataURL(); },
 INV:INV,MKK:MKK,skipWhy:skipWhy,mgrCard:mgrCard,calLim:calLim,machN:machN,gravesMachN:gravesMachN,place:place,tx:tx,CAS:function(){return CAS;},casStart:casStart,casAct:casAct,casEnter:casEnter,casOpen:casOpen,raceTick:raceTick,diceEnd:diceEnd,getScene:getScene,loanBest:loanBest,LOANS:LOANS,wCredit:wCredit,taxDay:taxDay,TAX:TAX,bkEntry:bkEntry,hwTick:hwTick,hwState:hwState,woolEraK:woolEraK,upkeepDay:upkeepDay,fabCap:fabCap,HWON:HWON,lastSum:function(){return LASTSUM;},gSwap:gSwap,withOther:withOther,applyWarp:applyWarp,dims:dims,LANDC:LANDC,skipSell:function(){skipSell();},setLand:function(){S.land=2;S.hall=1;ensureGrid();},invVisitor:function(){return invVisitor();},invTalk:function(){invTalk();},invRivMul:function(){return invRivMul();},evForce:function(i){evForce(i);},evPick:function(i,w){evPick(i,w);},evBuild:function(w){return evBuild(w);},get LS(){return LASTSUM;},diarySkip:function(n){diarySkip(n);},calS:function(){return calS();},skipWhy:function(n){return skipWhy(n);},machN:function(){return machN();},ordS:function(){return ordS();},ordNewDay:function(){ordNewDay();},ordDay:function(){ordDay();},ordAccept:function(i){ordAccept(i);},ordDeliver:function(i,p){ordDeliver(i,p);},crsTake:function(k){crsTake(k);},crsPrice:function(k){return crsPrice(k);},crsWhy:function(k){return crsWhy(k);},rivalDay:function(r){rivalDay(r);},rivalEvent:function(){rivalEvent();},rivalBuy:function(){rivalBuy();},loveMorning:function(){loveMorning();},get S(){return S;},get P(){return P;},step:step,place:place,startSpin:startSpin,startWeave:startWeave,spinPress:spinPress,weaveKey:weaveKey,
   get M(){return M;},get MODE(){return MODE;},openDlg:openDlg,tp:function(sc,x,y){P.sc=sc;P.x=x;P.y=y;renderTools();},press:pressAct,getScene:getScene,openNpc:openNpc,get NPCS(){return NPCS;},eatFood:eatFood,enMax:enMax,nightLock:nightLock,mkBuyPrice:mkBuyPrice,compVol:compVol,youVol:youVol,mkShare:mkShare,rivalBuy:rivalBuy,rivalAhead:rivalAhead,rivalPrice:rivalPrice,mkAct:mkAct,mkBuyWhy:mkBuyWhy,mkOpen:mkOpen,invS:invS,invReady:invReady,invStage:invStage,MKC:MKC,mkS:function(){return mkS();},mkDay:function(ds){return mkDay(ds);},mkNat:function(){return mkNat();},mkShip:function(c,p,n){return mkShip(c,p,n);},get camX(){return camX;},get camY(){return camY;},renderTools:renderTools,startSpin:startSpin,startWeave:startWeave,drawSit:drawSit,startOwnShear:startOwnShear,gateOK:gateOK,dockAuto:dockAuto,fedNow:fedNow,goToBed:goToBed,relLevel:relLevel,talkNpc:talkNpc,giveNpc:giveNpc};

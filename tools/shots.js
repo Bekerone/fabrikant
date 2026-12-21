@@ -20,7 +20,7 @@ await F(()=>{const f=__fab,S=f.S; S.houseDone=1; S.hall=1; S.rep={roof:1,loom:1,
  for(let i=0;i<7;i++)S.workers.push({id:S.nid++,name:'W'+i,speed:1,stam:1,wage:24,energy:100});
  S.rot=1; ['gate','belt','spinner','belt','loom','belt','dock'].forEach((t,x)=>f.place(x,0,t)); ['gate','belt','wframe','belt','sloom','belt','wh'].forEach((t,x)=>f.place(x,2,t)); ['gate','belt','mule','belt','pwloom','belt','bleach','belt','dock'].forEach((t,x)=>f.place(x,4,t)); ['gate','belt','spinner','belt','jqloom','belt','bleach','belt','wh'].forEach((t,x)=>f.place(x,6,t));
  for(const y of [1,3,5,7])for(let x=2;x<11;x++)f.place(x,y,'shaft'); f.place(11,1,'wheel');f.place(11,3,'wheel');f.place(11,5,'wheel');f.place(10,7,'erase');f.place(11,7,'steam');
- [0,2,4,6].forEach(y=>{const c=S.grid[y]&&S.grid[y][0]; if(c)c.on=true;}); S.dayT=150; f.tp('factory',7*16,10*16); for(let i=0;i<900;i++)f.step(0.1); S.dayT=400; });
+ [0,2,4,6].forEach(y=>{const c=S.grid[y]&&S.grid[y][0]; if(c)c.on=true;}); S.dayT=150; f.tp('factory',7*24+12,10*24-2); for(let i=0;i<900;i++)f.step(0.1); S.dayT=400; });
 await map('factory','factory',4,2.2); await map('home','home',4); await map('yard','yard',4); await map('casino','casino',4);
 await map('village','village',3);
 const view=async(n,sc,x,y,h)=>{ if(!W(n))return; await F(([sc,x,y,h])=>{__fab.S.dayT=(h-6)*60; __fab.tp(sc,x*16,y*16);},[sc,x,y,h]); await pg.waitForTimeout(450); await pg.screenshot({path:out+'/'+n+'.png'}); };

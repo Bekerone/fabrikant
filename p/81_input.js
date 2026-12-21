@@ -9,7 +9,7 @@ function sleep(){ goToBed(false); }
 function inp(){ return {l:keys.ArrowLeft||keys.KeyA||vk.l,r:keys.ArrowRight||keys.KeyD||vk.r,u:keys.ArrowUp||keys.KeyW||vk.u,d:keys.ArrowDown||keys.KeyS||vk.d}; }
 function canStand(sc,x,y){
   var pts=[[x-4,y-1],[x+4,y-1],[x-4,y-5],[x+4,y-5]];
-  for(var i=0;i<4;i++){ if(sc.solid(Math.floor(pts[i][0]/T),Math.floor(pts[i][1]/T)))return false; }
+  for(var i=0;i<4;i++){ if(sc.solid(Math.floor(pts[i][0]/TS()),Math.floor(pts[i][1]/TS())))return false; }
   return true;
 }
 function movePlayer(dt){
@@ -23,14 +23,14 @@ function movePlayer(dt){
   if(canStand(sc,P.x+dx,P.y))P.x+=dx;
   if(canStand(sc,P.x,P.y+dy))P.y+=dy;
   P.w+=dt*(run?4.5:3); if(run&&P.sc!=='factory')spendEn(0.1*sp/16,true);
-  var tx=Math.floor(P.x/T), ty=Math.floor((P.y-1)/T);
+  var tx=Math.floor(P.x/TS()), ty=Math.floor((P.y-1)/TS());
   for(var i=0;i<sc.warps.length;i++){ var w=sc.warps[i]; if(w.x===tx&&w.y===ty&&(!w.req||w.req())&&!FADE){FADE={t:0,w:w,done:false};break;} }
 }
 function applyWarp(w){
   if(w.to==='factory'&&S.wantG&&!S.inG){ gSwap(); say(T2('Бывшая фабрика Грейвса: стройте здесь так же, как у себя. Рабочие общие.','The former Graves mill: build here just like at home. Workers are shared.')); } S.wantG=0;
   if(w.to!=='factory'&&S.inG)gSwap();
   P.sc=w.to;
-  if(w.to==='factory'){ var f=getScene('factory'); P.x=f.doorX*T+8; P.y=(f.h-1)*T-2; P.d=1; }
+  if(w.to==='factory'){ var f=getScene('factory'); P.x=f.doorX*FT+FT/2; P.y=(f.h-1)*FT-2; P.d=1; }
   else{ P.x=w.sx; P.y=w.sy; P.d=w.d; }
   HOV=null; renderTools(); save();
   if(P.sc==='factory'){ calTick(); }
@@ -102,7 +102,7 @@ document.getElementById('pad').addEventListener('contextmenu',function(e){e.prev
 var downPtr=false;
 function ptrTile(e){
   var r=cvs.getBoundingClientRect(), px=(e.clientX-r.left)/r.width*VW, py=(e.clientY-r.top)/r.height*VH;
-  return [Math.floor((px+camX)/T)-1,Math.floor((py+camY)/T)-2,px];
+  return [Math.floor((px+camX)/TS())-1,Math.floor((py+camY)/TS())-2,px];
 }
 document.getElementById('g').addEventListener('pointerdown',function(e){
   downPtr=true;

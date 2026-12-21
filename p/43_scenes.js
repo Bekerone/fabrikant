@@ -80,7 +80,7 @@ function factoryScene(){
       if(tx<0||ty<0||tx>=w||ty>=h)return true; if(ty<2||tx===0||tx===w-1)return true; if(ty===h-1)return tx!==dx;
       var c=cell(tx-1,ty-2); return !!(c&&DEF[c.type].solid);
     },
-    warps:[{x:dx,y:h-1,to:'village',sx:S.inG?18*T+8:456,sy:S.inG?29*T+12:318,d:0}], inter:[]};
+    warps:[{x:dx,y:h-1,to:'village',sx:S.inG?296:456,sy:S.inG?476:318,d:0}], inter:[]};
   FCACHE={key:key,sc:sc}; return sc;
 }
 function getScene(n){ if(n==='factory')return factoryScene(); return SCN[n]||(SCN[n]=(n==='village'?buildVillage():n==='yard'?buildYard():n==='casino'?buildCasino():buildHome())); }

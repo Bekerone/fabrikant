@@ -29,7 +29,7 @@ function setLang(l){
   LANG=l==='en'?'en':'ru'; try{localStorage.setItem('fabrikant-lang',LANG);}catch(e){}
   applyStatic();
 }
-var T=16, VW=320, VH=192, DAY=1080, TSC=3, DK=DAY/45, STEP=0.1, SAVE_KEY='fabrikant1800-v3';
+var T=16, FT=24, VW=320, VH=192, DAY=1080, TSC=3, DK=DAY/45, STEP=0.1, SAVE_KEY='fabrikant1800-v3';
 var DX=[0,1,0,-1], DY=[-1,0,1,0], ARROW=['↑','→','↓','←'];
 var FN=['Томас','Уильям','Джон','Эдмунд','Генри','Сара','Мэри','Элиза','Джейн','Анна','Джозеф','Чарльз'];
 var FS=['Бэнкс','Купер','Хартли','Фостер','Тейлор','Блэк','Милн','Хоуп','Райт','Эшворт'];
@@ -165,3 +165,5 @@ function fineClamp(){ var f=fineS(); ['yarn','cloth'].forEach(function(p){ f[p]=
 function hasMachV(v){ var f=false; forCells(function(c){ if(c.v===v)f=true; }); return f; }
 function erase(x,y){ var c=cell(x,y); if(!c)return; S.money+=DEF[defKey(c)].cost*0.5; S.grid[y][x]=null; }
 
+/* tile size of the current scene: the mill floor uses bigger cells */
+function TS(){ return P&&P.sc==='factory'?FT:T; }

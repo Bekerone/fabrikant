@@ -1,6 +1,6 @@
 /* ---------- drawing the world ---------- */
 function camFor(sc){
-  var wp=sc.w*T, hp=sc.h*T, cpx=P.x, cpy=P.y; if(ANIM){ cpx=6*T; cpy=7*T; }
+  var wp=sc.w*TS(), hp=sc.h*TS(), cpx=P.x, cpy=P.y; if(ANIM){ cpx=6*T; cpy=7*T; }
   camX=wp<=VW?-Math.round((VW-wp)/2):Math.max(0,Math.min(wp-VW,Math.round(cpx-VW/2)));
   camY=hp<=VH?-Math.round((VH-hp)/2):Math.max(0,Math.min(hp-VH+(DLG==='npc'?38:0),Math.round(cpy-12-VH/2+(DLG==='npc'?38:0))));
 }

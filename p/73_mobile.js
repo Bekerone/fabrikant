@@ -18,10 +18,10 @@ function hideJoy(){ var j=joyEl(); if(j)j.hidden=true; }
 function knob(x,y){ var k=document.querySelector('#joy b'); if(k)k.style.transform='translate('+Math.round(x*38)+'px,'+Math.round(y*38)+'px)'; }
 
 /* ---- path finding over scene tiles ---- */
-function tileOk(sc,tx,ty){ return tx>=0&&ty>=0&&tx<sc.w&&ty<sc.h&&canStand(sc,tx*T+8,ty*T+10); }
+function tileOk(sc,tx,ty){ return tx>=0&&ty>=0&&tx<sc.w&&ty<sc.h&&canStand(sc,tx*TS()+(TS()>>1),ty*TS()+10); }
 function isWarp(sc,tx,ty){ for(var i=0;i<sc.warps.length;i++){ var w=sc.warps[i]; if(w.x===tx&&w.y===ty&&(!w.req||w.req()))return true; } return false; }
 function mobPath(sc,goalFn){
-  var sx=Math.floor(P.x/T), sy=Math.floor((P.y-1)/T), W=sc.w, H=sc.h, prev=new Int32Array(W*H).fill(-2), q=[sy*W+sx], h=0;
+  var sx=Math.floor(P.x/TS()), sy=Math.floor((P.y-1)/TS()), W=sc.w, H=sc.h, prev=new Int32Array(W*H).fill(-2), q=[sy*W+sx], h=0;
   prev[sy*W+sx]=-1;
   while(h<q.length){ var id=q[h++], x=id%W, y=(id/W)|0;
     if(goalFn(x,y)){ var p=[], c=id; while(c>=0){ p.push([c%W,(c/W)|0]); c=prev[c]; } return p.reverse(); }
@@ -32,19 +32,19 @@ function mobPath(sc,goalFn){
 function tapWorld(cx,cy){ var r=cvs.getBoundingClientRect(); return [(cx-r.left)/r.width*VW+camX,(cy-r.top)/r.height*VH+camY]; }
 function tapAt(cx,cy){
   var w=tapWorld(cx,cy), wx=w[0], wy=w[1], sc=getScene(P.sc);
-  if(P.sc==='factory'){ var gx=Math.floor(wx/T)-1, gy=Math.floor(wy/T)-2, c=cell(gx,gy); if(c&&(c.type==='gate'||c.type==='dock')){ useTool(gx,gy); update(); return; } }
-  var best=null, bd=1.4*T;
-  sc.inter.forEach(function(it){ if(it.show&&!it.show())return; var d=Math.hypot(it.x*T-wx,it.y*T-wy); if(d<bd){ bd=d; best={it:it,x:it.x*T,y:it.y*T,r:it.r*T}; } });
+  if(P.sc==='factory'){ var gx=Math.floor(wx/TS())-1, gy=Math.floor(wy/TS())-2, c=cell(gx,gy); if(c&&(c.type==='gate'||c.type==='dock')){ useTool(gx,gy); update(); return; } }
+  var best=null, bd=1.4*TS();
+  sc.inter.forEach(function(it){ if(it.show&&!it.show())return; var d=Math.hypot(it.x*TS()-wx,it.y*TS()-wy); if(d<bd){ bd=d; best={it:it,x:it.x*TS(),y:it.y*TS(),r:it.r*TS()}; } });
   if(P.sc==='village')NPCS.forEach(function(n){ if(n.hid)return; var d=Math.hypot(n.x-wx,n.y-12-wy); if(d<16&&d<bd){ bd=d; best={npc:n}; } });
   var path=null;
-  if(best&&best.it){ path=mobPath(sc,function(x,y){ return Math.hypot(x*T+8-best.x,y*T+6-best.y)<=best.r-1; }); }
-  else if(best&&best.npc){ var n=best.npc; path=mobPath(sc,function(x,y){ return Math.hypot(x*T+8-n.x,y*T+10-n.y)<=18; }); }
-  if(!path){ best=null; var gx2=Math.floor(wx/T), gy2=Math.floor(wy/T), bestD=1e9, goal=null;
-    for(var y=Math.max(0,gy2-3);y<=Math.min(sc.h-1,gy2+3);y++)for(var x=Math.max(0,gx2-3);x<=Math.min(sc.w-1,gx2+3);x++){ if(!tileOk(sc,x,y)&&!isWarp(sc,x,y))continue; var d2=Math.hypot(x*T+8-wx,y*T+10-wy); if(d2<bestD){ bestD=d2; goal=[x,y]; } }
+  if(best&&best.it){ path=mobPath(sc,function(x,y){ return Math.hypot(x*TS()+(TS()>>1)-best.x,y*TS()+6-best.y)<=best.r-1; }); }
+  else if(best&&best.npc){ var n=best.npc; path=mobPath(sc,function(x,y){ return Math.hypot(x*TS()+(TS()>>1)-n.x,y*TS()+10-n.y)<=18; }); }
+  if(!path){ best=null; var gx2=Math.floor(wx/TS()), gy2=Math.floor(wy/TS()), bestD=1e9, goal=null;
+    for(var y=Math.max(0,gy2-3);y<=Math.min(sc.h-1,gy2+3);y++)for(var x=Math.max(0,gx2-3);x<=Math.min(sc.w-1,gx2+3);x++){ if(!tileOk(sc,x,y)&&!isWarp(sc,x,y))continue; var d2=Math.hypot(x*TS()+(TS()>>1)-wx,y*TS()+10-wy); if(d2<bestD){ bestD=d2; goal=[x,y]; } }
     if(goal)path=mobPath(sc,function(x,y){ return x===goal[0]&&y===goal[1]; }); }
   if(!path)return;
-  var pts=path.slice(1).map(function(p){ return [p[0]*T+8,p[1]*T+10]; });
-  if(!best&&pts.length){ var last=path[path.length-1]; if(isWarp(sc,last[0],last[1]))pts[pts.length-1]=[last[0]*T+8,last[1]*T+12]; }
+  var pts=path.slice(1).map(function(p){ return [p[0]*TS()+(TS()>>1),p[1]*TS()+10]; });
+  if(!best&&pts.length){ var last=path[path.length-1]; if(isWarp(sc,last[0],last[1]))pts[pts.length-1]=[last[0]*TS()+(TS()>>1),last[1]*TS()+12]; }
   PATH={pts:pts,i:0,sc:P.sc,act:best,stuck:0,lx:P.x,ly:P.y};
   TAPMK={x:pts.length?pts[pts.length-1][0]:P.x,y:pts.length?pts[pts.length-1][1]:P.y,t:0.9};
   if(!pts.length)pathDone();
@@ -71,7 +71,7 @@ function drawMobMarks(t){
 }
 
 /* ---- factory placement on touch: tap = preview + confirm, drag = paint ---- */
-function fTile(e){ var w=tapWorld(e.clientX,e.clientY); return [Math.floor(w[0]/T)-1,Math.floor(w[1]/T)-2]; }
+function fTile(e){ var w=tapWorld(e.clientX,e.clientY); return [Math.floor(w[0]/TS())-1,Math.floor(w[1]/TS())-2]; }
 function fStart(e){ hideConf(); var t=fTile(e); FPD={x:t[0],y:t[1],last:t,painted:false,id:e.pointerId}; HOV=[t[0],t[1]]; try{ e.target.setPointerCapture(e.pointerId); }catch(_){} }
 function fMove(e){
   if(!FPD||e.pointerId!==FPD.id)return; var t=fTile(e); if(t[0]===FPD.last[0]&&t[1]===FPD.last[1])return;
@@ -85,7 +85,7 @@ function showConf(gx,gy){
   var sc=getScene('factory'); if(gx<0||gy<0||gx>=sc.w-2||gy>=sc.h-3){ HOV=null; return; }
   FCONF={x:gx,y:gy}; HOV=[gx,gy];
   var el=document.getElementById('fconf'), r=cvs.getBoundingClientRect(), st=document.getElementById('stage').getBoundingClientRect();
-  var sx=((gx+1)*T+8-camX)/VW*r.width+r.left-st.left, sy=((gy+2)*T-camY)/VH*r.height+r.top-st.top;
+  var sx=((gx+1)*FT+FT/2-camX)/VW*r.width+r.left-st.left, sy=((gy+2)*FT-camY)/VH*r.height+r.top-st.top;
   el.hidden=false; el.style.left=Math.round(Math.max(4,Math.min(st.width-160,sx-75)))+'px'; el.style.top=Math.round(Math.max(4,sy-58))+'px';
   var lb=el.querySelector('.fcl'); if(lb){ var d=DEF[S.tool]; lb.textContent=S.tool==='erase'?T2('Снести','Demolish'):(d?tx(d.name)+' · '+fmt(d.cost):''); }
   var rb=el.querySelector('[data-f=rot]'); if(rb)rb.hidden=!(DEF[S.tool]&&(S.tool==='belt'||S.tool==='gate'));
