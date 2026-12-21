@@ -129,11 +129,13 @@ function drawFactory(sc,t){
   dr.push({y:P.y,f:function(){drawChar('player',P.d,P.w,P.x,P.y);}});
   dr.sort(function(a,b){return a.y-b.y;}); dr.forEach(function(o){o.f();});
 }
+/* light of the day: warm sunset (from ~18:30), then blue night. Multiply keeps the pixel colours rich instead of veiling them */
+var TINTK=[[0,255,240,226],[0.05,255,255,255],[0.66,255,255,255],[0.75,255,226,184],[0.82,246,190,158],[0.88,176,150,190],[0.94,120,122,192],[1,100,106,180]];
 function drawTint(){
-  var f=S.dayT/DAY, a=0, col='30,20,70';
-  if(f>0.72){ a=Math.min(0.5,(f-0.72)/0.28*0.5); col=f<0.88?'200,110,40':'25,20,70'; if(f<0.88)a*=0.6; }
-  if(P.sc!=='village'&&P.sc!=='yard')a*=0.35;
-  if(a>0.01){ ctx.fillStyle='rgba('+col+','+a.toFixed(2)+')'; ctx.fillRect(0,0,VW,VH); }
+  var f=Math.max(0,Math.min(1,S.dayT/DAY)), out=P.sc==='village'||P.sc==='yard', k=0, q; while(k<TINTK.length-2&&f>TINTK[k+1][0])k++;
+  var a=TINTK[k], b=TINTK[k+1], u=(f-a[0])/(b[0]-a[0]), c=[1,2,3].map(function(i){ var v=a[i]+(b[i]-a[i])*u; if(!out)v=255-(255-v)*0.3; return Math.round(v/3)*3; });
+  if(c[0]>=253&&c[1]>=253&&c[2]>=253)return;
+  ctx.save(); ctx.globalCompositeOperation='multiply'; ctx.fillStyle='rgb('+c.join(',')+')'; ctx.fillRect(0,0,VW,VH); ctx.restore();
 }
 function drawWorld(t){
   var sc=getScene(P.sc); camFor(sc);

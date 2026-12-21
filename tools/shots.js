@@ -24,7 +24,7 @@ await F(()=>{const f=__fab,S=f.S; S.houseDone=1; S.hall=1; S.rep={roof:1,loom:1,
 await map('factory','factory',4,2.2); await map('home','home',4); await map('yard','yard',4); await map('casino','casino',4);
 await map('village','village',3);
 const view=async(n,sc,x,y,h)=>{ if(!W(n))return; await F(([sc,x,y,h])=>{__fab.S.dayT=(h-6)*60; __fab.tp(sc,x*16,y*16);},[sc,x,y,h]); await pg.waitForTimeout(450); await pg.screenshot({path:out+'/'+n+'.png'}); };
-await view('v_square','village',19,10,12); await view('v_factory','village',28,20,15); await view('v_school','village',9,28.7,10); await view('v_night','village',9,20,21.5); await view('v_farm','village',28,24,17);
+await view('v_square','village',19,10,12); await view('v_factory','village',28,20,15); await view('v_school','village',9,28.7,10); await view('v_night','village',9,20,21.5); await view('v_sunset','village',19,10,20); await view('v_late','village',19,10,23.3); await view('v_farm','village',28,24,17);
 const mini=async(n,f)=>{ if(!W(n))return; try{ await F(f); await pg.waitForTimeout(700); await pg.screenshot({path:out+'/'+n+'.png'}); await pg.keyboard.press('Escape'); await pg.waitForTimeout(200);}catch(e){console.log(n,e.message.slice(0,150));} };
 await F(()=>{__fab.S.dayT=300;__fab.tp('home',5*16,5*16);});
 await mini('m_spin',()=>{__fab.startSpin();}); await mini('m_weave',()=>{__fab.startWeave();});
