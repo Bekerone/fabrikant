@@ -9,7 +9,11 @@ function drawRiverWheels(t){
   var PS=[[33*T+11,16*T+8],[33*T+11,17*T+16],[34*T+16,17*T+2]];
   for(var i=n-1;i>=0;i--){ var cx=PS[i][0], cy=PS[i][1]; R(32*T,cy-1,cx-32*T,3,IR); R(32*T,cy-1,cx-32*T,1,IRL); R(32*T,cy-5,4,10,'#8d8776'); R(32*T,cy-5,4,1,'#b9b3a3'); drawWaterWheel(cx,cy,t*1.4+i,11); }
 }
-function drawVillage(sc,t){
+/* ---------- village scene: only the order of layers; the art lives in the hooks ----------
+   drawGround  - grass, roads, water, square (gfx/10_nature.js)
+   drawTrees   - pushes trees (gfx/10_nature.js)          drawProps - stall, board, fences, barn, bench... (gfx/12_props.js)
+   drawBuildings - every house, factory, building lot (gfx/20_houses.js) */
+function drawGround(sc,t){
   var x0=Math.max(0,Math.floor(camX/T)), y0=Math.max(0,Math.floor(camY/T)), x1=Math.min(sc.w-1,x0+VW/T+1), y1=Math.min(sc.h-1,y0+VH/T+1);
   function bs(x,y){return (x<0||y<0||x>=sc.w||y>=sc.h)?0:sc.base[y*sc.w+x];}
   for(var y=y0;y<=y1;y++)for(var x=x0;x<=x1;x++){
@@ -17,18 +21,16 @@ function drawVillage(sc,t){
     if(b===0)drawGrass(x,y,px,py); else if(b===2)drawWater(x,y,px,py,t); else if(b===3)drawStone(x,y,px,py);
     else drawPath(x,y,px,py,{n:bs(x,y-1)===0,s:bs(x,y+1)===0,w:bs(x-1,y)===0,e:bs(x+1,y)===0});
   }
-  var dr=[];
+}
+function drawTrees(dr,sc,t){ var x0=Math.max(0,Math.floor(camX/T)), y0=Math.max(0,Math.floor(camY/T)), x1=Math.min(sc.w-1,x0+VW/T+1), y1=Math.min(sc.h-1,y0+VH/T+1);
   sc.trees.forEach(function(tr){ if(tr.x>=x0-1&&tr.x<=x1+1&&tr.y>=y0-1&&tr.y<=y1+2)dr.push({y:(tr.y+1)*T,f:function(){drawTree(tr.x,tr.y,tr.k);}}); });
+}
+function drawBuildings(dr,t){
   dr.push({y:8*T,f:function(){drawHouse(3,3,6,5,{door:2,wall:C.wall,chim:!!S.rep.roof,sign:'#e9ddc0'},t); if(ANIM)drawHouseAnim(t); else drawRuin(3,3,6,5);}});
   dr.push({y:8*T,f:function(){drawShop(10,3,t);}});
   dr.push({y:19*T,f:function(){ drawCafe(4,14,t); }});
   dr.push({y:23*T,f:function(){ drawClub(2,19,t); }});
   dr.push({y:8*T,f:function(){drawHouse(27,3,7,5,{door:3,wall:'#cfd2c4',roof:[C.slate,C.slate2,C.slateD],sign:'#e8d8b0',icon:'coin'},t);}});
-  dr.push({y:7*T,f:function(){ var px=16*T,py=5*T; R(px+2,py+27,80,5,'rgba(0,0,0,0.25)'); R(px,py+14,80,18,C.wood); R(px,py+14,80,3,C.woodL); R(px+2,py+20,76,1,C.woodD);
-      for(var i=0;i<80;i+=8){R(px+i,py+2,8,12,(i/8)%2?'#f2ead8':'#b5433a');} R(px,py+13,80,2,'#7e2f28');
-      ico('wool',px+4,py+4,12); ico('yarn',px+16,py+4,12); ico('cloth',px+58,py+4,12); R(px+2,py,2,16,C.woodD); R(px+76,py,2,16,C.woodD); }});
-  dr.push({y:8*T,f:function(){ var px=22*T,py=7*T; R(px+3,py+14,10,2,'rgba(0,0,0,0.25)'); R(px+7,py+8,2,8,C.woodD); R(px+1,py+1,14,9,C.wood); R(px+2,py+2,12,7,C.woodL); R(px+3,py+3,4,3,'#f2ead8'); R(px+8,py+4,5,3,'#f2ead8'); R(px+5,py+6,3,2,'#e8d8a8'); }});
-  dr.push({y:8*T-1,f:function(){ drawChar('merchant',0,0,18*T+8,8*T-3); }});
   if(S.land>=1&&!S.hall){ dr.push({y:19*T,f:function(){ var px=24*T,py=14*T; R(px,py,128,80,C.p3); for(var i=0;i<128;i+=4)R(px+i,py+Math.floor(H(i,1,3)*70),2,1,C.pe);
       R(px+8,py+8,112,64,C.s2); R(px+8,py+8,112,2,C.sl); R(px+8,py+70,112,2,C.sl);
       for(var s=0;s<4;s++){R(px+4+s*40,py+4,2,10,C.woodD);R(px+4+s*40,py+66,2,10,C.woodD);} R(px+4,py+10,120,1,'#e8d8a8'); R(px+96,py+50,20,10,C.woodL); R(px+98,py+40,16,10,C.wood); }}); }
@@ -38,6 +40,18 @@ function drawVillage(sc,t){
       R(px+54,py+30,20,14,'#e8d8a8'); R(px+54,py+30,20,1,C.ink); R(px+54,py+43,20,1,C.ink); R(px+60,py+34,8,6,C.roof); R(px+63,py+44,2,10,C.woodD); }}); }
   if(S.hall){ dr.push({y:19*T,f:function(){ drawFactoryBld(24,14,8,5,4,t); drawRiverWheels(t); }}); }
   drawNewBuildings(dr,t);
+}
+function drawProps(dr,t){
+  dr.push({y:7*T,f:function(){ var px=16*T,py=5*T; R(px+2,py+27,80,5,'rgba(0,0,0,0.25)'); R(px,py+14,80,18,C.wood); R(px,py+14,80,3,C.woodL); R(px+2,py+20,76,1,C.woodD);
+      for(var i=0;i<80;i+=8){R(px+i,py+2,8,12,(i/8)%2?'#f2ead8':'#b5433a');} R(px,py+13,80,2,'#7e2f28');
+      ico('wool',px+4,py+4,12); ico('yarn',px+16,py+4,12); ico('cloth',px+58,py+4,12); R(px+2,py,2,16,C.woodD); R(px+76,py,2,16,C.woodD); }});
+  dr.push({y:8*T,f:function(){ var px=22*T,py=7*T; R(px+3,py+14,10,2,'rgba(0,0,0,0.25)'); R(px+7,py+8,2,8,C.woodD); R(px+1,py+1,14,9,C.wood); R(px+2,py+2,12,7,C.woodL); R(px+3,py+3,4,3,'#f2ead8'); R(px+8,py+4,5,3,'#f2ead8'); R(px+5,py+6,3,2,'#e8d8a8'); }});
+}
+function drawVillage(sc,t){
+  drawGround(sc,t);
+  var dr=[];
+  drawTrees(dr,sc,t); drawBuildings(dr,t); drawProps(dr,t);
+  dr.push({y:8*T-1,f:function(){ drawChar('merchant',0,0,18*T+8,8*T-3); }});
   drawVisitors(dr);
   NPCS.forEach(function(n){ if(n.hid)return; if(n.x>=camX-12&&n.x<=camX+VW+12&&n.y>=camY&&n.y<=camY+VH+20)dr.push({y:n.y,f:function(){ if(LOC[n.loc]&&LOC[n.loc].sit&&!n.to&&!n.path.length)drawSit(n.id,n.x,n.y); else drawChar(n.id,n.d,n.w,n.x,n.y);}}); });
   dr.push({y:P.y,f:function(){drawChar('player',P.d,P.w,P.x,P.y);}});
