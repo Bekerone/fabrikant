@@ -143,4 +143,5 @@ function drawWorld(t){
   ctx.restore();
   drawMobMarks(t);
   drawTint();
+  if(typeof drawGlow==='function')drawGlow(t);
 }
