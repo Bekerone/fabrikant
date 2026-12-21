@@ -124,7 +124,7 @@ function drawFactory(sc,t){
     [[0,1],[0,-1],[1,0],[-1,0]].forEach(function(o){ if(best)return; var nx=wk.cx+o[0],ny=wk.cy+o[1]; if(nx<0||ny<0||nx>=gw||ny>=gh)return; var c=cell(nx,ny); if(!c||c.type==='shaft')best=[nx,ny,o]; });
     if(!best)best=[wk.cx,wk.cy,[0,1]];
     var fx=(best[0]+1)*T+8, fy=(best[1]+2)*T+14, face=best[2][1]===1?1:best[2][1]===-1?0:(best[2][0]===1?3:2);
-    dr.push({y:fy,f:function(){drawChar(palFor(wk.id),face,0,fx,fy);}});
+    dr.push({y:fy,f:function(){drawChar(palFor(wk.id),face,0,fx,fy,true);}});
   });
   dr.push({y:P.y,f:function(){drawChar('player',P.d,P.w,P.x,P.y);}});
   dr.sort(function(a,b){return a.y-b.y;}); dr.forEach(function(o){o.f();});
