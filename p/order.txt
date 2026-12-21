@@ -41,6 +41,8 @@ gfx/10_nature
 gfx/12_props
 gfx/15_yard
 gfx/20_houses
+gfx/21_houses_v
+gfx/22_works
 gfx/30_chars
 gfx/32_portraits
 gfx/40_interiors
