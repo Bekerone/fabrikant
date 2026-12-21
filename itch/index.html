@@ -1,5 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Фабрикант 1800</title>
+<meta name="claude:search" content="Фабрикант 1800 / Mill Owner 1800: a cosy pixel-art tycoon game for one player, in Russian and English. You spin and weave by hand in a village house, build a textile mill with belts, shafts and machines, hire workers, befriend villagers and conquer the cloth markets of Britain. Farm-life look similar to classic pixel village sims.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /*FONTS*/
@@ -244,6 +245,8 @@ p.bad{color:var(--brick)}
 .savebox textarea{width:100%;box-sizing:border-box;background:#0d0906;color:var(--ink);border:1px solid var(--hud-line);padding:6px;font:12px monospace;resize:vertical}.savebox .row{margin-top:6px}
 </style>
 <style id="uicss" media="not all">
+body.inmini .hud.tl,body.inmini .hud.tr{visibility:hidden}
+body.infab .hud.tr #uisky,body.infab .hud.tr [data-act=fs]{display:none!important}
 /* ===== Pixel interface. 1 art pixel = 2 css px. Pictures come from p/gfx/70_ui.js as --u-*; this sheet is switched on by uiInstall() ===== */
 :root{
   --bg:#f1deb1; --panel:#f8ebc8; --panel2:#ecd6a4; --line:#b98a52;
@@ -629,6 +632,7 @@ body.touch.titlemode .hud{visibility:hidden}
   .bkpager{position:static;margin-top:8px}
 }
 @media(prefers-reduced-motion:reduce){.mkptr{animation:none}*{scroll-behavior:auto!important}}
+@media (max-height:560px){body.inmini #hint{bottom:3px!important;top:auto!important;font-size:13px!important;line-height:15px!important;padding:2px 14px!important;margin:0!important;max-width:min(94vw,620px)!important;min-height:0!important}}
 </style>
 
 <div class="app">
@@ -8559,7 +8563,7 @@ function uiTitleBg(now){ var c=document.getElementById('titlebg'); if(!c)return;
 function uiStubBg(g,w,h,t){ var b=['#4f9ad8','#6fb6e4','#97d0ec','#c8ebf0'],i,x; for(i=0;i<4;i++){ g.fillStyle=b[i]; g.fillRect(0,Math.round(h*i/4*0.8),w,h); } g.fillStyle=RP.leaf[4]; for(x=0;x<w;x++){ var y=Math.round(h*0.76+5*Math.sin(x/37)+3*Math.sin(x/13)); g.fillRect(x,y,1,h); } g.fillStyle=RP.leaf[3]; for(x=0;x<w;x++){ y=Math.round(h*0.86+4*Math.sin(x/29+2)); g.fillRect(x,y,1,h); }
   g.fillStyle='#fffdf4'; for(i=0;i<5;i++){ x=Math.round((i*83+t*(2+i%3))%(w+60))-40; y=8+(i*37)%Math.round(h*0.4); g.fillRect(x,y+2,34,5); g.fillRect(x+6,y,18,8); } }
 var UICALM=false; try{ var uiMq=matchMedia('(prefers-reduced-motion:reduce)'); UICALM=uiMq.matches; uiMq.addEventListener('change',function(e){ UICALM=e.matches; }); }catch(e){}
-function uiFrame(now){ uiTitleBg(now); if(now-UITBT>250){ UITBT=now; uiSky(); uiMode(); document.body.classList.toggle('infab',P.sc==='factory'); var tl=document.querySelector('.hud.tl'), lc=document.querySelector('.lcol'); if(tl&&lc){ var v=(tl.offsetTop+tl.offsetHeight+6)+'px'; if(lc.style.getPropertyValue('--tlh')!==v)lc.style.setProperty('--tlh',v); } } requestAnimationFrame(uiFrame); }
+function uiFrame(now){ uiTitleBg(now); var mn=MODE==='mini'; if(mn!==uiFrame.mn){ uiFrame.mn=mn; document.body.classList.toggle('inmini',mn); } if(now-UITBT>250){ UITBT=now; uiSky(); uiMode(); document.body.classList.toggle('infab',P.sc==='factory'); var tl=document.querySelector('.hud.tl'), lc=document.querySelector('.lcol'); if(tl&&lc){ var v=(tl.offsetTop+tl.offsetHeight+6)+'px'; if(lc.style.getPropertyValue('--tlh')!==v)lc.style.setProperty('--tlh',v); } } requestAnimationFrame(uiFrame); }
 if(UION)requestAnimationFrame(uiFrame);
 
 /* ---- factory palette: wrap the bare name in a span so that it can be laid out; keep the placement bar inside the stage ---- */
