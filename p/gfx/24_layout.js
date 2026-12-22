@@ -8,7 +8,7 @@ function drawRiverWheels(t){
 function drawBuildings(dr,t){
   function add(y,f){ dr.push({y:y*T,f:f}); }
   var hx=vx('home',3), hy=vy('home',3), gy=(hy+5)*T;
-  add(hy+5,function(){ if(ANIM){ drawHouseAnim(t); return; } drawRuin(hx,hy,6,5); if(S.rep.roof)smoke(hx*T+83,gy-101,t); });
+  add(hy+5,function(){ if(ANIM){ drawHouseAnim(t); return; } drawRuin(hx,hy,6,5); if(S.rep.roof)smoke(hx*T+81,gy-102,t); });
   if(!S.rep.fence&&!ANIM){ dr.push({y:gy+14,f:function(){ spr('h_fence',(hx-1)*T-2,gy+14,0); }}); dr.push({y:gy+17,f:function(){ spr('h_fence',(hx+3)*T+10,gy+17,1); }}); }
   add(vy('shop',8),function(){ drawShop(vx('shop',10),vy('shop',3),t); });
   add(vy('cafe',19),function(){ drawCafe(vx('cafe',4),vy('cafe',14),t); });
@@ -20,11 +20,11 @@ function drawBuildings(dr,t){
   drawNewBuildings(dr,t);
 }
 function drawNewBuildings(dr,t){
-  [['H1',11,13,'h_h1',[10,-77]],['H2',16,13,'h_h2',[7,-77]],['H3',11,19,'h_h3',null],['H4',16,19,'h_h4',[49,-78]],['SC',3,24,'h_school',null],['DR',11,24,'h_doctor',null],['MT',24,24,'h_butcher',[54,-79]],['WK',32,19,'h_wheel',null]].forEach(function(h,i){
+  [['H1',11,13,'h_h1',[10,-77]],['H2',16,13,'h_h2',[6,-88]],['H3',11,19,'h_h3',null],['H4',16,19,'h_h4',[51,-89]],['SC',3,24,'h_school',null],['DR',11,24,'h_doctor',null],['MT',24,24,'h_butcher',[54,-89]],['WK',32,19,'h_wheel',null]].forEach(function(h,i){
     var x=vx(h[0],h[1]), y=vy(h[0],h[2]); dr.push({y:(y+4)*T,f:function(){ hPut(h[3],x,y,4,hEve(h[0],i)?'lit':'',h[4],t,24); }}); });
   drawRivalFactory(dr,t);
 }
 function drawRivalFactory(dr,t){
   var x=vx('RF',15)*T, y=vy('RF',28)*T;
-  dr.push({y:y,f:function(){ var own=S.riv.bought,st=rivalStage(),l=curHour(),lit=homeLit('RFin')||(l>=18.5&&l<23.5); spr('h_graves',x,y,0,(own?'own':st)+(lit?'lit':'')); if(lit)hPool(x+56,y+3,14,9); smoke(x+103,y-79,t+2,own?'':'d'); if(own||st>=2)smoke(x+7,y-76,t,own?'':'d'); }});
+  dr.push({y:y,f:function(){ var own=S.riv.bought,st=rivalStage(),l=curHour(),lit=homeLit('RFin')||(l>=18.5&&l<23.5); spr('h_graves',x,y,0,(own?'own':st)+(lit?'lit':'')); if(lit)hPool(x+56,y+3,14,9); smoke(x+98,y-88,t+2,own?'':'d'); if(own||st>=2)smoke(x+13,y-80,t,own?'':'d'); }});
 }

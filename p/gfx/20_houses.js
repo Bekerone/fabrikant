@@ -35,60 +35,69 @@ function pxBrace(p,x0,y0,x1,y1,r){ r=r||RP.wood; p.line(x0,y0,x1,y1,r[3]); p.lin
 /* hanging sign on an iron bracket */
 function pxSign(p,x,y,w,h,r){ p.rect(x-2,y,w+3,1,RP.iron[1]); p.set(x+2,y+1,RP.iron[3]); p.set(x+w-3,y+1,RP.iron[3]); p.rect(x,y+2,w,h,INK); p.rect(x+1,y+3,w-2,h-2,r[4]); p.rect(x+1,y+3,w-2,1,r[5]); p.rect(x+1,y+h,w-2,1,r[2]); }
 
-/* ---- second part of the kit: any gable profile, thatch, arched sashes, small props ---- */
+/* ==== CALM KIT (hs*): big quiet planes, soft inner lines, a coloured outline. One idea per house. ==== */
 function hMix(a,b,k){ return a.map(function(c,i){ var p=pc(c),q=pc(b[i]); return '#'+((1<<24)|(Math.round(p[0]*(1-k)+q[0]*k)<<16)|(Math.round(p[1]*(1-k)+q[1]*k)<<8)|Math.round(p[2]*(1-k)+q[2]*k)).toString(16).slice(1); }); }
-var HR={ white:['#6d6478','#9c93a0','#c9c2c0','#ece6da','#faf6ea','#ffffff'], mint:['#3f5f68','#6c928f','#9dbcae','#c6dbc8','#e0eeda','#f6fbea'], moss:hMix(RP.roofR,RP.woodG,0.42), dirty:hMix(RP.plast,RP.woodG,0.42), slateB:hMix(RP.roofS,RP.roofP,0.35), barn:hMix(RP.woodR,RP.woodG,0.35), ash:hMix(RP.stoneW,RP.plast,0.45), navy:hMix(RP.iron,RP.roofB,0.4) };
-/* draw something but keep only pixels that pass the test */
-function pxClip(p,draw,test){ var t=new Px(p.w,p.h); draw(t); for(var j=0;j<p.h;j++)for(var i=0;i<p.w;i++)if(t.d[(j*p.w+i)*4+3]&&test(i,j))p.set(i,j,t.hex(i,j)); }
-/* roof of a building that faces us with its gable. f(d,side) = drop of the edge at distance d from the ridge; th = visible depth of the roof */
-function pxChev(p,cx,y,hl,hr,f,th,r,seed,trim){ trim=trim||RP.wood; for(var i=-hl;i<=hr;i++){ var s=i<0?-1:1,d=Math.abs(i),y0=y+Math.round(f(d,s)),c=Math.floor((d+1)/5),k=(d+1)%5,R0=s<0;
-    for(var v=0;v<th;v++){ var q=(v+(c%2)*3)%7,n=Math.floor((v+(c%2)*3)/7),b=ph(c*2+(R0?0:1),n,seed|0),bs=b<0.2?2:b>0.85?4:3,col;
-      if(v===th-1)col=INK; else if(v===th-2)col=trim[1]; else if(v===th-3)col=R0?trim[3]:trim[2]; else if(v===th-4)col=R0?trim[5]:trim[4]; else if(v===th-5)col=r[0];
-      else { if(!R0)bs--; if(k===4)col=r[R0?1:0]; else if(q===6)col=r[1]; else if(k===1&&q<5)col=r[Math.min(5,bs+1)]; else if(k===0)col=r[Math.max(1,bs-1)]; else col=r[bs]; if(v===0)col=r[R0?5:3]; else if(v===1&&k!==4)col=r[R0?4:2]; }
-      p.set(cx+i,y0+v,col); } }
-  for(v=0;v<th-5;v++){ p.set(cx-1,y+v,r[5]); p.set(cx,y+v,v%5===4?r[1]:r[4]); p.set(cx+1,y+v,r[2]); } }
-/* wall under such a roof */
-function pxGWall(p,cx,y,hl,hr,f,th,base,mat){ var t=function(i,j){ return i>=cx-hl&&i<=cx+hr&&j<base&&j>=y+Math.round(f(Math.abs(i-cx),i<cx?-1:1))+th-2; };
-  pxClip(p,mat,t); for(var i=cx-hl;i<=cx+hr;i++){ var y0=y+Math.round(f(Math.abs(i-cx),i<cx?-1:1))+th; p.dark(i,y0,1,4,0.34); p.dark(i,y0+4,1,2,0.15); } }
-/* roof sloping to us with free side shapes: L,Rr = inset(t), t 0 top .. 1 eave */
-function pxRoofS(p,x,y,w,h,r,o){ var tmp=new Px(w,h),j,i,t,a,b; tmp.shingles(0,0,w,h,r,o.sw||6,o.sh||5,o.seed||1);
-  for(j=0;j<h;j++){ t=j/(h-1); a=Math.round(o.L(t)); b=w-1-Math.round((o.R||o.L)(t)); for(i=a;i<=b;i++)p.set(x+i,y+j,tmp.hex(i,j));
-    p.set(x+a,y+j,r[5]); p.set(x+a+1,y+j,r[4]); p.set(x+b,y+j,r[0]); p.set(x+b-1,y+j,r[1]); p.set(x+b-2,y+j,r[1]); p.dark(x+b-9,y+j,7,1,0.16);
-    if(j<2)for(i=a;i<=b;i++)p.set(x+i,y+j,(i-a)%5===4&&j?r[2]:r[j?4:5]); }
-  a=Math.round(o.L(1)); b=w-1-Math.round((o.R||o.L)(1)); var g=o.trim||RP.wood; p.rect(x+a,y+h-1,b-a+1,1,r[1]); p.rect(x+a-1,y+h,b-a+3,3,INK); p.rect(x+a,y+h,b-a+1,1,g[4]); p.rect(x+a,y+h+1,b-a+1,1,g[2]); }
-function pxThatch(p,x0,x1,yt,yb,seed){ var r=RP.roofY,i,j; for(i=x0;i<=x1;i++){ var a=Math.round(yt(i)),b=Math.round(yb(i)),e=Math.min(1,(i-x0)/9),e2=Math.min(1,(x1-i)/12);
-    for(j=a;j<=b;j++){ var v=j-a,u=b-j,g=ph(i,(j+Math.floor(ph(i>>1,3,seed)*9))>>3,seed),bs=g<0.2?2:g>0.8?4:3,lay=(v+Math.floor(ph(i>>2,5,seed)*3))%13;
-      if(v>11&&u>4){ if(lay===12)bs-=1; if(lay===0)bs=Math.min(4,bs+1); } if(e<0.5)bs++; if(e2<0.6)bs--; if(e2<0.25)bs--;
-      if(u<4)bs=u===3?4:u===2?3:2; if(u<2&&ph(i,1,seed)<0.4)bs=1;
-      if(v<9){ var z=(i+200)%8,sc=v>=6+(z<4?z:7-z)-2; bs=sc?bs:(v<2?5:4); if(!sc&&((i+v)%8===0||(i-v+80)%8===0))bs=2; if(sc&&v===7)bs=1; }
-      p.set(i,j,r[Math.max(0,Math.min(5,bs))]); }
-    p.set(i,b+1,INK); } }
-/* sash window with free bars, arch height ah, glass and light */
-function pxSash(p,x,y,w,h,o){ o=o||{}; var fr=o.fr||HR.white,g=o.lit?RP.glow:o.dead?RP.iron:RP.glass,ah=o.ah||0,nx=o.nx==null?2:o.nx,ny=o.ny==null?3:o.ny,c=(w-1)/2;
-  if(o.lit){ p.light(x-3,y-2,w+6,h+4,0.12); p.light(x-1,y-1,w+2,h+2,0.12); }
+function hM(a,b,k){ return hMix([a],[b],k)[0]; }
+var HR={ frame:['#4a2a22','#7a4a30','#a06a40','#c08a56','#d6a56e','#f0cf9a'], white:['#6d6478','#9c93a0','#d3c9c4','#f1e9da','#fbf6ea','#ffffff'], cream:['#7d5a50','#b08c6c','#dcbf90','#f3e0b4','#fbefcf','#fffae8'], ochre:['#6e4028','#a86a34','#d79a48','#f0c062','#f9d98a','#ffefb8'], mint:['#2f5c60','#5f9a90','#93c9b2','#bfe6cc','#dcf5e0','#f4fff0'], terra:hMix(RP.roofR,RP.leafO,0.6), dirty:hMix(RP.plast,RP.woodG,0.42), faded:hMix(RP.roofR,RP.woodG,0.42), honey:hMix(RP.woodP,RP.roofY,0.45), stone:['#54484f','#8a7a74','#b9a890','#d9caac','#ebdfc4','#f9f1dc'], navy:hMix(RP.roofS,RP.roofB,0.5), grim:['#23142a','#432636','#5e3642','#77464c','#95605c','#b58274'] };
+/* outline in the dark tone of whatever it touches */
+function hsOut(p,k){ k=k||0.27; var w=p.w,h=p.h,m=[],x,y,q,d=p.d; for(q=0;q<w*h;q++)m[q]=d[q*4+3]>127; function hx(v){ return ('0'+Math.max(0,Math.min(255,v|0)).toString(16)).slice(-2); }
+  for(y=0;y<h;y++)for(x=0;x<w;x++){ q=y*w+x; if(m[q])continue; var n=y<h-1&&m[q+w]?q+w:x<w-1&&m[q+1]?q+1:x>0&&m[q-1]?q-1:y>0&&m[q-w]?q-w:-1; if(n<0)continue; n*=4; p.set(x,y,'#'+hx(d[n]*k+14)+hx(d[n+1]*k*0.8+6)+hx(d[n+2]*k+20)); } }
+/* an object in front of a wall: gets its own soft outline */
+function hsAdd(p,f,k){ var t=new Px(p.w,p.h); f(t); hsOut(t,k||0.34); p.blit(t,0,0); }
+/* 3..6 hints of masonry instead of the full grid */
+function hsHints(p,x,y,w,h,r,kind,n,seed){ var a=hM(r[3],r[2],0.8),l=hM(r[3],r[4],0.8); for(var k=0;k<n;k++){ var X=x+3+Math.floor((k+0.15+0.5*ph(k,seed,1))/n*(w-14)),Y=y+Math.floor(ph(k,seed,2)*(h-9)); if(kind==='stone'){ p.rect(X+1,Y,6,4,a); p.rect(X,Y+1,8,2,a); p.rect(X+1,Y,5,1,l); if(k%2){ p.rect(X+7,Y+4,4,3,a); p.rect(X+7,Y+4,3,1,l); } } else { p.rect(X,Y,6,2,a); p.rect(X+4,Y+3,6,2,a); if(k%2)p.rect(X-3,Y+3,6,2,a); } } }
+/* quiet wall. kind: brick, stone, board, plank or none; n = number of hints */
+/* colour of one wall pixel. Masonry shows in groups (about a third), at the corners and low down; the rest is quiet */
+function hsMat(u,v,w,h,r,kind,seed){ var c=r[3],row,q,k,cc,b,m;
+  if(kind==='board'){ row=Math.floor((h-v)/5); k=(h-v)%5; b=ph(row,seed,4); c=b<0.3?hM(r[3],r[2],0.22):b>0.75?hM(r[3],r[4],0.3):r[3]; if(k===0)c=hM(r[3],r[2],0.85); else if(k===4)c=hM(c,r[4],0.55); else if((u+Math.floor(b*40))%37===0)c=hM(r[3],r[2],0.7); else if(ph(u>>2,v,seed)<0.07)c=hM(c,r[2],0.35); }
+  else if(kind==='plank'){ row=Math.floor(u/6); k=u%6; b=ph(row,seed,4); c=b<0.35?hM(r[3],r[2],0.3):b>0.75?hM(r[3],r[4],0.35):r[3]; if(k===5)c=hM(r[3],r[2],0.95); else if(k===0)c=hM(c,r[4],0.45); else if(ph(u,(v+Math.floor(b*9))>>2,seed)<0.12)c=hM(c,r[2],0.4); }
+  else if(kind==='brick'||kind==='stone'){ var bw=kind==='brick'?8:11,bh=kind==='brick'?4:7; row=Math.floor(v/bh); k=v%bh; q=u+(row%2)*(bw>>1); cc=Math.floor(q/bw); q%=bw; m=ph(cc>>1,row>>1,seed); b=ph(cc,row,seed+5);
+    if(m<0.3||(b<0.6&&(u<bw||u>w-bw-2))||(v>h-13&&b<0.55)){ c=b<0.3?hM(r[3],r[2],0.55):b>0.7?hM(r[3],r[4],0.45):hM(r[3],r[2],0.2); if(k===bh-1||q===bw-1)c=hM(r[3],r[2],1.0); else if(k===0)c=hM(c,r[4],0.5); if(kind==='stone'&&(k===0||k===bh-2)&&(q===0||q===bw-2))c=hM(r[3],r[2],0.8); } else if(ph(u>>2,v>>1,seed+9)<0.06)c=hM(r[3],r[2],0.3); }
+  else { b=ph(u>>2,v>>1,seed+9); if(b<0.07)c=hM(r[3],r[2],0.34); else if(b>0.94)c=hM(r[3],r[4],0.6); }
+  return u<w*0.3?hM(c,r[4],0.24):u>w*0.8?hM(c,r[2],0.4):c; }
+function hsWall(p,x,y,w,h,r,o){ o=o||{}; for(var j=0;j<h;j++)for(var i=0;i<w;i++)p.set(x+i,y+j,hsMat(i,j,w,h,r,o.kind,o.seed||1)); }
+/* one timber beam with a lit edge and a little grain */
+function hsBeam(p,x,y,w,h){ var r=RP.wood,v=h>w; for(var j=0;j<h;j++)for(var i=0;i<w;i++){ var a=v?i:j,l=v?j:i,n=v?w:h; p.set(x+i,y+j,a===0?r[4]:a===n-1?r[2]:ph(l>>2,x+y,3)<0.25?hM(r[3],r[2],0.5):r[3]); } p.dark(v?x+w:x,v?y:y+h,v?1:w,v?h:1,0.16); }
+function hsBrace(p,x0,y0,x1,y1){ for(var j=y0;j<=y1;j++){ var X=Math.round(x0+(x1-x0)*(j-y0)/(y1-y0)); p.set(X,j,RP.wood[4]); p.set(X+1,j,RP.wood[3]); p.set(X+2,j,RP.wood[2]); } }
+function hsShade(p,x,y,w,n){ p.dark(x,y,w,n||3,0.3); p.dark(x,y+(n||3),w,1,0.15); }
+function hsBase(p,x,b,w,h,r){ r=r||RP.stoneW; h=Math.max(6,h||6); for(var j=0;j<h;j++)for(var i=0;i<w;i++){ var c=Math.floor((i+(x%5))/9),q=(i+(x%5))%9,n=ph(c,3,7),k=n<0.3?hM(r[3],r[2],0.6):n>0.7?hM(r[3],r[4],0.35):r[3]; if(i>w*0.8)k=hM(k,r[2],0.45); p.set(x+i,b-h+j,j===0?r[4]:j===h-1?r[1]:q===8?hM(r[2],r[1],0.35):j===h-2?hM(k,r[2],0.5):k); } }
+/* colour of one roof pixel: rows of big tiles, low contrast */
+function hsTile(u,v,r,rh,tw,seed){ rh=rh||6; tw=tw||8; var row=Math.floor(v/rh),k=v-row*rh,uu=u+800+(row%2)*(tw>>1),c=Math.floor(uu/tw),q=uu-c*tw,b=ph(c,row,seed|0),t=b<0.22?hM(r[3],r[2],0.42):b>0.82?hM(r[3],r[4],0.5):b>0.55?hM(r[3],r[4],0.16):r[3];
+  if(k===rh-1||(k===rh-2&&(q===0||q===tw-1)))return hM(r[2],r[1],0.42); if(q===tw-1)return hM(r[3],r[2],0.95); if(k===0)return hM(t,r[2],0.45); if(k===1&&q<tw-2)return hM(t,r[4],0.5); return t; }
+/* side-on roof. L,R = inset by t (0 ridge .. 1 eave) */
+function hsRoof(p,x,y,w,h,r,o){ o=o||{}; var L=o.L||function(t){ return 6*(1-t); },Rr=o.R||L; for(var j=0;j<h;j++){ var t=j/(h-1),a=Math.round(L(t)),b=w-1-Math.round(Rr(t)),sh=b-Math.round((b-a)*0.16); for(var i=a;i<=b;i++){ var c=j<2?r[j?4:5]:j>h-4?(j===h-3?hM(r[3],r[4],0.4):j===h-2?r[2]:r[1]):i===a?r[4]:hsTile(i,j-2,r,o.rh,o.tw,o.seed); if(i>sh&&j>1&&j<h-3)c=hM(c,r[2],0.36); p.set(x+i,y+j,c); } } }
+/* wall below a gable roof; same profile f */
+function hsGW(p,cx,y,hl,hr,f,base,r,o){ var t=new Px(p.w,p.h),i,j; hsWall(t,cx-hl,y,hl+hr+1,base-y,r,o); for(i=cx-hl;i<=cx+hr;i++){ var y0=y+Math.round(f(Math.abs(i-cx),i<cx?-1:1)); for(j=y0;j<base;j++)p.set(i,j,t.hex(i,j)); } }
+/* roof that shows its gable to us: two flat slopes, th = visible depth */
+function hsChev(p,cx,y,hl,hr,f,th,r,o){ o=o||{}; var rh=6; for(var i=-hl;i<=hr;i++){ var s=i<0?-1:1,d=Math.abs(i),y0=y+Math.round(f(d,s)); for(var v=0;v<th;v++){ var c=v===0?r[s<0?5:4]:v===th-1?r[1]:v===th-2?r[2]:v===th-3?r[4]:hsTile(v+(o.seed||0),d+1,r,rh,8,o.seed||2); if(s>0&&v&&v<th-3)c=hM(c,r[2],0.42); p.set(cx+i,y0+v,c); } if(o.on)p.set(cx+i,y0-1,o.on); p.dark(cx+i,y0+th,1,3,0.24); p.dark(cx+i,y0+th+3,1,1,0.1); } for(v=1;v<th-3;v++)p.set(cx,y+v,r[4]); }
+/* window: light frame, two tones of glass, one glint, one cross */
+function hsWin(p,x,y,w,h,o){ o=o||{}; var fr=o.fr||HR.frame,g=o.lit?RP.glow:RP.glass,ah=o.ah||0,c=(w-1)/2,mx=w>>1,my=o.my||(ah?ah:Math.floor(h*0.42)); if(o.lit){ p.light(x-3,y-2,w+6,h+5,0.10); p.light(x-1,y-1,w+2,h+2,0.12); }
   function top(i,k){ if(!ah)return k; var q=(i-c)/(c-k+0.55); return ah-Math.sqrt(Math.max(0,1-q*q))*(ah-k); }
-  p.fn(x,y,w,h,function(X,Y,i,j){ var k; for(k=2;k>=0;k--)if(i>=k&&i<=w-1-k&&j<=h-1-k&&j>=Math.round(top(i,k)))break; if(k<0)return null; if(k===0)return INK; if(k===1)return j<=top(i,1)+1||i===1?fr[4]:fr[2];
-    if(nx&&(i-2)%Math.floor((w-3)/nx)===Math.floor((w-3)/nx)-1&&i<w-3)return fr[2]; if(ny&&(j-2)%Math.floor((h-3)/ny)===Math.floor((h-3)/ny)-1&&j<h-3)return fr[i%2?3:2];
-    var d=i+j; if(j<=top(i,2)+1)return g[1]; return o.lit?(d%9<3?g[4]:j<h*0.3?g[2]:g[3]):(d%9<2?g[4]:d%9===3?g[4]:j>h*0.6?g[2]:g[3]); });
-  if(o.cur){ var ch=h-5-(ah>>1); p.rect(x+2,y+3+(ah>>1),2,ch,o.cur[3]); p.rect(x+2,y+3+(ah>>1),1,ch,o.cur[4]); p.rect(x+w-4,y+3+(ah>>1),2,ch,o.cur[2]); p.rect(x+w-3,y+3+(ah>>1),1,ch,o.cur[1]); }
-  if(!o.nosill){ p.rect(x-2,y+h-1,w+4,3,INK); p.rect(x-1,y+h-1,w+2,1,fr[5]); p.rect(x-1,y+h,w+2,1,fr[2]); } }
-function pxQuoin(p,x,y,h,r,left){ for(var j=0;j<h;j+=5){ var w=(j/5)%2?4:6,q=left?x:x-w+1; p.rect(q,y+j,w,5,r[1]); p.rect(q,y+j,w-1,4,r[3]); p.rect(q,y+j,w-1,1,r[4]); } }
-function pxLeafs(p,b,seed,r){ var t=new Px(p.w,p.h); pxCrown(t,b,r||RP.leaf,seed,-0); for(var j=0;j<p.h;j++)for(var i=0;i<p.w;i++)if(t.has(i,j))p.set(i,j,t.hex(i,j)); }
-function pxIvy(p,x,y,w,h,seed){ var q=new Px(p.w,p.h),i,j; for(j=0;j<h;j++){ var t=j/h,hw=w*0.5*(0.22+0.78*Math.pow(t,0.7))*(0.75+0.5*ph(j>>3,seed,1)),cx=x+w/2+Math.sin(j*0.23+seed)*w*0.16; for(i=Math.floor(cx-hw);i<=cx+hw;i++){ var e=Math.abs(i-cx)/(hw+0.5),lf=ph((i+((j>>1)%2))>>1,j>>1,seed); if(e>0.55&&lf<(e-0.4)*1.1)continue; var l=lf*1.1-(i-cx)/(hw+1)*0.4-0.1; q.set(i,y+j,RP.leaf[l>0.85?4:l>0.45?3:l>0.1?2:1]); } }
-  for(j=0;j<p.h;j++)for(i=0;i<p.w;i++)if(q.has(i,j)){ p.set(i,j,!q.has(i,j+1)?RP.leaf[1]:!q.has(i,j-1)?RP.leaf[4]:q.hex(i,j)); if(!q.has(i,j+1)&&p.has(i,j+1))p.dark(i,j+1,1,1,0.35); } }
-/* round halo of a lamp on whatever is already painted */
-function pxHalo(p,cx,cy,r){ for(var j=-r;j<=r;j++)for(var i=-r;i<=r;i++){ var d=Math.sqrt(i*i+j*j)/r; if(d<1)p.light(cx+i,cy+j,1,1,d<0.45?0.28:d<0.75?0.17:0.08); } }
+  p.fn(x,y,w,h,function(X,Y,i,j){ if(j<Math.round(top(i,0)))return null; if(i<2||i>w-3||j>h-3||j<Math.round(top(i,2)))return i===w-1||j===h-1?fr[2]:i===w-2&&!o.lit?hM(fr[4],fr[2],0.4):fr[4]; if(!o.plain&&(i===mx||j===my))return fr[4]; if(w>18&&!o.plain&&(i===mx-1))return fr[4]; if(j===Math.round(top(i,2)))return g[o.lit?2:1]; var d=i+j-Math.floor(w*0.55); return d>=0&&d<4?g[4]:o.lit?g[3]:g[j>h*0.6?2:3]; });
+  if(o.cur){ for(var j=2;j<h-2;j++){ var n=j<h*0.45?4:3; for(var i=2;i<2+n;i++){ if(j>=top(i,2)){ p.set(x+i,y+j,o.cur[i===2?4:3]); p.set(x+w-1-i,y+j,o.cur[i===2?2:3]); } } } }
+  if(!o.nosill){ p.rect(x-1,y+h,w+2,2,fr[2]); p.rect(x-1,y+h,w+2,1,fr[5]); for(var z=1;z<h;z++){ if(z>ah)p.dark(x-1,y+z,1,1,0.2); } p.dark(x-1,y+h+2,w+2,1,0.25); } }
+function hsDoor(p,x,y,w,h,r,o){ o=o||{}; var f=o.fr||RP.wood,n=w>18?5:4; p.rect(x-2,y-2,w+4,h+2,f[3]); p.rect(x-2,y-2,w+4,1,f[5]); p.rect(x-2,y-1,1,h+1,f[4]); p.rect(x+w+1,y-1,1,h+1,f[1]); p.rect(x+w,y-1,1,h+1,f[2]); p.rect(x-1,y,1,h,f[1]);
+  p.fn(x,y,w,h,function(X,Y,i,j){ var c=Math.floor(i/n),k=i%n; if(j===0)return r[0]; if(j===1)return r[1]; if(k===n-1)return hM(r[2],r[1],0.5); var t=ph(c,x,2)<0.4?hM(r[3],r[2],0.4):r[3]; if(ph(i,(j+c*3)>>2,6)<0.12)t=hM(t,r[2],0.5); return i>w-3?hM(t,r[2],0.6):k===0?hM(t,r[4],0.55):t; });
+  if(o.pane!==0){ p.rect(x+3,y+4,w-7,7,f[1]); p.rect(x+4,y+5,w-9,5,o.lit?RP.glow[4]:RP.glass[3]); if(!o.lit)p.rect(x+4,y+5,2,2,RP.glass[4]); } p.rect(x,y+h-7,w-3,2,hM(r[1],RP.iron[1],0.5)); p.rect(x+w-5,y+(h>>1)+2,2,2,RP.brass[4]); p.set(x+w-4,y+(h>>1)+3,RP.brass[2]); }
+function hsStep(p,x,b,w){ var r=RP.stone; p.rect(x,b-2,w,2,r[4]); p.rect(x,b-2,w,1,r[5]); p.rect(x,b,w,2,r[2]); [0.36,0.7].forEach(function(q){ p.rect(x+Math.round(w*q),b-1,1,3,r[2]); }); }
+function hsChim(p,x,y,w,h,r){ r=r||RP.brick; for(var j=0;j<h;j++)for(var i=0;i<w;i++){ var row=j>>2,q=(i+(row%2)*3)%6,c=j%4===3||q===5?hM(r[3],r[2],0.95):ph(Math.floor((i+(row%2)*3)/6),row,x)>0.7?hM(r[3],r[4],0.5):r[3]; p.set(x+i,y+j,i===0?hM(c,r[4],0.6):i>w-4?hM(c,r[1],0.35):c); } p.rect(x-1,y,w+2,3,r[4]); p.rect(x-1,y,w+2,1,r[5]); p.rect(x-1,y+3,w+2,1,r[1]); }
+/* square hanging board */
+function hsSign(p,x,y,s,k,fr,bg){ fr=fr||RP.wood; hsAdd(p,function(t){ t.rect(x,y,s,s,fr[3]); t.rect(x,y,s,1,fr[5]); t.rect(x+2,y+2,s-4,s-4,bg||HR.cream[4]); pxIcon(t,k,x+((s-9)>>1),y+((s-9)>>1)); }); }
+/* round plate */
+function hsDisc(p,cx,cy,R0,rim,bg,f){ hsAdd(p,function(t){ t.ell(cx,cy,R0,R0,function(X,Y,u,v){ return u+v<0?rim[4]:rim[2]; }); t.ell(cx,cy,R0-2,R0-2,bg); f(t); }); }
+function hsAwn(p,x,y,w,h,a,b){ hsAdd(p,function(t){ for(var i=0;i<w;i++){ var s=Math.floor(i/5)%2?a:b,q=i%5; for(var j=0;j<h+(q===0||q===4?0:2);j++)t.set(x+i,y+j,s[j===0?5:j>=h-1?2:3]); } }); p.dark(x+1,y+h+3,w-2,2,0.25); }
+function hsLamp(p,x,b,h,lit){ hsAdd(p,function(t){ t.rect(x+2,b-h+7,1,h-7,RP.iron[2]); t.rect(x+1,b-1,3,1,RP.iron[2]); t.rect(x,b-h+1,5,6,lit?RP.glow[4]:RP.glass[3]); t.rect(x+1,b-h+2,1,3,lit?RP.glow[5]:RP.glass[5]); t.rect(x,b-h,5,1,RP.iron[2]); t.rect(x+1,b-h-1,3,1,RP.iron[2]); t.rect(x,b-h+7,5,1,RP.iron[2]); }); if(lit)pxHalo(p,x+2,b-h+4,8); }
+function hsBarrel(p,x,b){ hsAdd(p,function(t){ for(var j=0;j<14;j++)for(var i=(j<2||j>11?1:0);i<(j<2||j>11?10:11);i++)t.set(x+i,b-14+j,(j===3||j===10)?RP.iron[i<5?4:2]:j===0?RP.wood[1]:RP.wood[i<2?5:i<7?4:3]); }); }
+function hsBox(p,x,y,w,c){ hsAdd(p,function(t){ t.rect(x,y,w,4,RP.wood[3]); t.rect(x,y,w,1,RP.wood[4]); for(var i=0;i<w;i++){ t.rect(x+i,y-2-(i%4===1||i%4===2?1:0),1,3,RP.leaf[i%4===3?2:3]); } for(i=1;i<w-2;i+=5){ t.rect(x+i,y-4+(i%2),3,3,c[4]); t.rect(x+i,y-4+(i%2),2,1,c[5]); } }); }
+function hsBush(p,cx,b,rx,ry,c){ hsAdd(p,function(t){ t.ell(cx,b-ry,rx,ry,function(X,Y,u,v){ return RP.leaf[u*0.5+v<-0.45?4:u*0.5+v<0.35?3:2]; }); if(c)[[-0.5,-0.2],[0.1,-0.6],[0.5,0],[-0.1,0.2]].forEach(function(q){ t.rect(Math.round(cx+q[0]*rx),Math.round(b-ry+q[1]*ry),2,2,c[4]); }); }); }
+function hsWheel(p,cx,cy,r,bg){ hsAdd(p,function(t){ t.ell(cx,cy,r,r,RP.wood[4]); t.ell(cx,cy,r,r,function(X,Y,u,v){ return u+v>0.5?RP.wood[3]:RP.wood[5]; }); t.ell(cx,cy,r-2.4,r-2.4,bg); for(var k=0;k<4;k++){ var a=k*Math.PI/4; for(var q=-(r-2);q<=r-2;q++){ var X=Math.round(cx+Math.cos(a)*q),Y=Math.round(cy+Math.sin(a)*q); t.set(X,Y,RP.wood[4]); if(r>9)t.set(X+(k===2?1:0),Y+(k===2?0:1),RP.wood[3]); } } t.ell(cx,cy,r>9?3:2,r>9?3:2,RP.wood[5]); t.rect(cx,cy,1,1,RP.wood[1]); }); }
+function hsGrass(p,x0,x1,b,seed){ pxTufts(p,x0,x1,b+1,seed,0.2); }
 function pxTufts(p,x0,x1,y,seed,d){ for(var x=x0;x<x1;x+=3){ var q=ph(x,seed,77); if(q>(d||0.6))continue; var h=2+Math.floor(q*7)%3; p.rect(x,y-h,1,h+1,RP.leaf[3]); p.set(x,y-h,RP.leaf[4]); p.rect(x+1,y-h+1,1,h,RP.leaf[2]); p.rect(x+2,y-h,1,h+1,RP.leaf[ph(x,3,seed)<0.5?3:2]); if(q<0.09)p.set(x+1,y-h-1,RP.gold[5]); else if(q<0.16)p.set(x+1,y-h-1,RP.red[5]); } }
-/* soft shadow on the grass: strip under the wall and a slanted patch to the right. Call after outline() */
 function pxCast(p,x,b,W,hh,n){ n=n||9; hh=hh||34; function s(i,j,c){ if(i<0||j<0||i>=p.w||j>=p.h||p.d[(j*p.w+i)*4+3])return; p.set(i,j,c); }
   for(var j=b-hh;j<b+4;j++){ var k=Math.min(n,Math.round((j-b+hh)*0.7)); if(j>=b)k-=(j-b)*2; for(var i=x+W-6;i<=x+W+k;i++)s(i,j,i>x+W+k-2?'#26143422':'#26143448'); } for(i=x+1;i<x+W;i++){ s(i,b+1,'#26143460'); s(i,b+2,'#26143448'); s(i,b+3,'#26143424'); } }
-function pxBarrel(p,x,y,w,h){ w=w||11; h=h||14; for(var j=0;j<h;j++){ var k=j<2||j>h-3?1:0; for(var i=k;i<w-k;i++){ var u=i/(w-1); p.set(x+i,y+j,RP.wood[u<0.12?3:u<0.35?5:u<0.62?4:u<0.85?3:2]); if(i%3===2)p.set(x+i,y+j,RP.wood[u<0.6?3:1]); } } [2,h-4].forEach(function(q){ p.rect(x,y+q,w,1,RP.iron[4]); p.rect(x+3,y+q,2,1,RP.iron[5]); p.rect(x,y+q+1,w,1,RP.iron[1]); }); p.rect(x+1,y,w-2,1,RP.wood[1]);
-  for(j=0;j<h;j++){ k=j<2||j>h-3?0:-1; p.set(x+k,y+j,INK); p.set(x+w-1-k,y+j,INK); } p.rect(x+1,y-1,w-2,1,INK); p.rect(x+1,y+h,w-2,1,INK); }
-function pxWheel(p,cx,cy,r,rot){ var i,q; p.ell(cx,cy,r-1,r-1,'#2a182499'); for(var k=0;k<8;k++){ var a=(rot||0)+k*Math.PI/4; for(q=2;q<r-1;q++){ p.set(Math.round(cx+Math.cos(a)*q),Math.round(cy+Math.sin(a)*q),RP.wood[k%4===0?5:4]); } }
-  p.ring(cx,cy,r+1,INK,1); p.ring(cx,cy,r,function(x,y,u,v){ return u+v<-0.3?RP.wood[5]:u+v>0.6?RP.wood[2]:RP.wood[4]; },1); p.ring(cx,cy,r-1,function(x,y,u,v){ return u+v<0?RP.wood[3]:RP.wood[2]; },1); p.ring(cx,cy,r-2,INK+'66',1); p.rect(cx-1,cy-1,3,3,RP.iron[1]); p.set(cx-1,cy-1,RP.iron[4]); p.set(cx,cy,RP.brass[4]); }
-function pxLamp(p,x,y,lit){ var g=lit?RP.glow:RP.glass; if(lit)pxHalo(p,x+2,y+4,9); p.rect(x+1,y,3,1,INK); p.rect(x,y+1,5,2,RP.iron[1]); p.set(x+1,y+1,RP.iron[4]); p.rect(x,y+3,5,5,INK); p.rect(x+1,y+3,3,4,lit?g[4]:g[2]); p.set(x+2,y+4,lit?g[5]:g[4]); p.set(x+2,y+5,lit?g[5]:g[3]); p.rect(x+1,y+8,3,1,RP.iron[1]); }
-function pxAwn(p,x,y,w,h,a,b){ for(var j=0;j<h;j++){ var k=Math.round((1-j/h)*2); for(var i=k;i<w-k;i++){ var s=Math.floor(i/4)%2,c=s?a:b; p.set(x+i,y+j,c[j===0?5:j<h*0.5?4:3]); if(i%4===3)p.set(x+i,y+j,c[2]); } } for(i=0;i<w;i++){ s=Math.floor(i/4)%2; c=s?a:b; p.set(x+i,y+h,c[2]); if(i%4===1||i%4===2)p.set(x+i,y+h+1,c[2]); p.set(x+i,y+h+(i%4===1||i%4===2?2:1),INK); } for(j=0;j<=h;j++){ k=Math.round((1-j/h)*2); p.set(x+k-1,y+j,INK); p.set(x+w-k,y+j,INK); } p.rect(x+2,y-1,w-4,1,INK); }
-function pxStep(p,x,y,w){ p.rect(x-1,y,w+2,5,INK); p.rect(x,y,w,2,RP.stone[5]); p.rect(x,y+1,w,1,RP.stone[4]); p.rect(x,y+2,w,2,RP.stone[2]); p.set(x+(w>>1),y+2,RP.stone[1]); }
+function pxIvy(p,x,y,w,h,seed){ var q=new Px(p.w,p.h),i,j; for(j=0;j<h;j++){ var t=j/h,hw=w*0.5*(0.22+0.78*Math.pow(t,0.7))*(0.75+0.5*ph(j>>3,seed,1)),cx=x+w/2+Math.sin(j*0.23+seed)*w*0.16; for(i=Math.floor(cx-hw);i<=cx+hw;i++){ var e=Math.abs(i-cx)/(hw+0.5),lf=ph((i+((j>>1)%2))>>1,j>>1,seed); if(e>0.55&&lf<(e-0.4)*1.1)continue; var l=lf*1.1-(i-cx)/(hw+1)*0.4-0.1; q.set(i,y+j,RP.leaf[l>0.85?4:l>0.45?3:l>0.1?2:1]); } }
+  for(j=0;j<p.h;j++)for(i=0;i<p.w;i++)if(q.has(i,j)){ p.set(i,j,!q.has(i,j+1)?RP.leaf[1]:!q.has(i,j-1)?RP.leaf[4]:q.hex(i,j)); if(!q.has(i,j+1)&&p.has(i,j+1))p.dark(i,j+1,1,1,0.35); } }
+function pxHalo(p,cx,cy,r){ for(var j=-r;j<=r;j++)for(var i=-r;i<=r;i++){ var d=Math.sqrt(i*i+j*j)/r; if(d<1)p.light(cx+i,cy+j,1,1,d<0.45?0.28:d<0.75?0.17:0.08); } }
 /* little pictures for signs, 9x9 */
 var HICO={
  tools:['.kkkkk...','kwwwwwk..','kgggggkk.','.kkbkk...','..kbk....','..kbk.gg.','..kbkgbb.','..kbk.gg.','..kkk....'],
@@ -103,46 +112,30 @@ var HICO={
 var HPAL={k:INK,w:'#fff6e0',g:RP.iron[4],b:RP.wood[2],y:RP.gold[4],d:RP.gold[1],o:RP.leafO[3],r:RP.red[3],p:RP.red[5],e:RP.roofG[2],l:RP.roofG[4],c:RP.cloth[3]};
 function pxIcon(p,k,x,y){ if(HICO[k])p.art(x,y,HICO[k],HPAL); }
 SPX.hico={w:9,h:9,ox:0,oy:0,opts:Object.keys(HICO),draw:function(p,f,o){ pxIcon(p,o,0,0); }};
-function pxShop(p,x,y,k,r){ pxSign(p,x,y,13,13,r||RP.plast); pxIcon(p,k,x+2,y+4); }
 
-/* ---- grandfather's house: 6x5 tiles footprint. Flags in o: lit; R = broken roof, W = broken windows and door, F = cracked walls ---- */
-function pxHole(p,cx,cy,rx,ry,seed,r){ var x,y,m={}; for(y=cy-ry-1;y<=cy+ry+1;y++)for(x=cx-rx-1;x<=cx+rx+1;x++){ var u=(x-cx)/rx,v=(y-cy)/ry; if(u*u+v*v<0.4+0.85*ph((x+(Math.floor((y+2)/5)%2)*3)/6,Math.floor((y+2)/5),seed)&&p.has(x,y))m[x+','+y]=1; }
-  function h(a,b){ return m[a+','+b]; }
-  for(var k in m){ var q=k.split(','); x=+q[0]; y=+q[1]; var c='#24152a'; if((x-cx+80)%9<3)c=(x-cx+80)%9===0?RP.woodG[3]:(x-cx+80)%9===1?RP.wood[2]:RP.wood[0]; else if((y-cy+60)%7===0)c=RP.wood[1]; if(!h(x,y-1)||!h(x,y-2))c=INK; else if(!h(x-1,y))c=INK; p.set(x,y,c); }
-  for(k in m){ q=k.split(','); x=+q[0]; y=+q[1]; if(!h(x,y+1)&&p.has(x,y+1))p.set(x,y+1,r[5]); if(!h(x+1,y)&&p.has(x+1,y))p.set(x+1,y,r[4]); } }
-function pxMoss(p,x,y,w,seed){ for(var i=0;i<w;i++){ var a=Math.sin((i+0.5)/w*3.14)*2.6+ph((x+i)>>1,y,seed)*1.6; for(var j=0;j<a;j++)if(p.has(x+i,y-j))p.set(x+i,y-j,RP.leaf[j>=a-1?4:j===0?1:ph(x+i,j,seed)<0.3?2:3]); } }
-function pxBoards(p,x,y,w,h){ p.rect(x,y,w,h,INK); p.rect(x+1,y+1,w-2,h-2,RP.woodG[4]); p.rect(x+2,y+2,w-3,h-3,RP.woodG[2]); p.rect(x+2,y+2,w-4,h-4,'#241a38'); p.rect(x+(w>>1),y+2,1,h-4,RP.woodG[2]); p.set(x+3,y+h-4,RP.glass[3]); p.set(x+4,y+h-4,RP.glass[4]); p.set(x+3,y+h-5,RP.glass[2]); p.set(x+w-4,y+3,RP.glass[3]); p.set(x+w-5,y+3,RP.glass[4]); p.set(x+w-4,y+4,RP.glass[2]);
-  [[Math.floor(h*0.25),1],[Math.floor(h*0.62),-1]].forEach(function(q,n){ for(var i=-3;i<w+3;i++){ var yy=y+q[0]+Math.round(q[1]*(i/w)*3-q[1]); p.set(x+i,yy-1,INK); p.set(x+i,yy,RP.woodG[n===1?4:5]); p.set(x+i,yy+1,RP.woodG[(i+n*3)%6===0?2:3]); p.set(x+i,yy+2,INK); if(i===-3||i===w+2)p.rect(x+i,yy,1,2,INK); if(i===-1||i===w)p.set(x+i,yy,INK); } }); }
-function pxCrack(p,x,y,n,seed){ for(var i=0;i<n;i++){ p.set(x,y,RP.stoneW[0]); p.set(x+1,y,RP.plast[1]); if(i%4===3){ p.set(x-1,y,RP.plast[0]); p.set(x+2,y,RP.plast[0]); } y++; x+=ph(i,seed,9)<0.5?-1:ph(i,seed,8)<0.6?1:0; } }
-function pxBare(p,cx,cy,rx,ry,seed){ p.ell(cx,cy,rx+1,ry+1,function(x,y,u,v){ return ph(x>>1,y>>1,seed)<0.75?RP.plast[1]:null; }); pxClip(p,function(t){ t.bricks(cx-rx-1,cy-ry-1,rx*2+3,ry*2+3,RP.brick,seed); },function(x,y){ var u=(x-cx)/rx,v=(y-cy)/ry; return u*u+v*v<0.75+0.4*ph(x>>1,y>>1,seed); }); }
-SPX.h_home={w:124,h:114,ox:12,oy:106,opts:['','lit','R','RWF','W','F','WF'],draw:function(p,f,o){ o=o||''; var bR=o.indexOf('R')>=0,bW=o.indexOf('W')>=0,bF=o.indexOf('F')>=0,lit=o.indexOf('lit')>=0&&!bW,x=12,W=96,b=106,rf=bR?HR.moss:RP.roofR,pr=bF?HR.dirty:RP.plast,wd=bF?hMix(RP.wood,RP.woodG,0.45):RP.wood,i;
-  p.rect(x-1,b-46,W+2,46,INK); p.plaster(x,b-46,W,40,pr,3); pxFound(p,x,b-7,W,7,4);
-  p.dark(x,b-46,W,6,0.38); p.dark(x,b-40,W,2,0.18);
-  if(bF){ pxBare(p,x+64,b-15,6,4,3); pxBare(p,x+27,b-37,4,5,5); pxBare(p,x+85,b-15,7,4,9); pxCrack(p,x+72,b-40,20,3); pxCrack(p,x+11,b-24,12,6); pxCrack(p,x+26,b-28,14,8); }
-  pxBeamH(p,x,b-10,W,wd); [0,22,52,74,93].forEach(function(q){ pxBeamV(p,x+q,b-42,34,wd); }); pxBeamH(p,x,b-26,22,wd); pxBeamH(p,x+74,b-26,19,wd);
-  pxBrace(p,x+4,b-12,x+17,b-23,wd); pxBrace(p,x+78,b-23,x+89,b-12,wd);
-  if(bF){ p.rect(x+8,b-6,8,5,'#1f1428'); p.rect(x+10,b-7,4,1,'#1f1428'); p.rect(x+8,b-2,8,1,RP.stoneW[4]); p.rect(x+82,b-5,6,4,'#1f1428'); p.rect(x+82,b-10,4,3,INK); }
-  if(bW){ pxBoards(p,x+6,b-41,12,13); pxBoards(p,x+57,b-37,13,17); pxBoards(p,x+79,b-41,12,13); }
-  else { pxWin(p,x+6,b-41,{lit:lit,w:12,h:13,box:RP.red}); pxWin(p,x+57,b-37,{lit:lit,w:13,h:17,cur:RP.red,box:RP.gold}); pxWin(p,x+79,b-41,{lit:lit,w:12,h:13,box:RP.red}); }
-  /* roof, sagging when broken */
-  var t=new Px(p.w,p.h); pxRoof(t,x-6,b-88,108,44,rf,2,7);
-  if(bR){ var sg=function(X){ var u=(X-x)/96; return Math.round(5*Math.exp(-Math.pow((u-0.24)*5,2))+3*Math.exp(-Math.pow((u-0.66)*6,2))); }; for(i=0;i<p.w;i++){ var s=sg(i); for(var j=0;j<p.h;j++){ var v=(j-(b-88))/44,sj=v<0?j:Math.round(j-s*Math.max(0,1-v)); if(v>=0&&v<s/44)continue; if(sj<b-88&&v>=0)continue; if(t.has(i,sj))p.set(i,j,t.hex(i,sj)); } } } else p.blit(t,0,0);
-  if(bR){ pxHole(p,x+8,b-63,10,9,3,rf); pxHole(p,x+75,b-61,14,10,8,rf); pxHole(p,x+94,b-49,7,5,5,rf); [[24,-80],[56,-55],[60,-78],[92,-74],[2,-50],[67,-83]].forEach(function(q){ p.rect(x+q[0],b+q[1],5,4,INK); p.rect(x+q[0]+1,b+q[1]+1,4,2,RP.wood[1]); p.rect(x+q[0]+1,b+q[1]+4,5,2,rf[4]); p.rect(x+q[0]+1,b+q[1]+5,5,1,rf[1]); });
-    pxMoss(p,x-3,b-46,18,1); pxMoss(p,x+14,b-73,9,2); pxMoss(p,x+58,b-46,16,3); pxMoss(p,x+84,b-82,14,4); pxMoss(p,x+60,b-70,8,5); pxMoss(p,x+33,b-86,8,6); }
-  if(bR){ pxChim(p,86+4,b-95,10,24,hMix(RP.brick,RP.woodG,0.25)); p.del(88,b-97,6,6); p.rect(88,b-91,6,1,INK); p.rect(93,b-97,1,6,INK); p.del(94,b-97,3,2); p.rect(94,b-95,4,1,INK); pxMoss(p,90,b-78,9,8); } else pxChim(p,90,b-100,10,26);
-  var pl=function(i,j){ return ph(i>>1,j>>1,9)<0.08?pr[2]:pr[3]; };
-  pxGable(p,x+40,b-78,19,34,rf,pl,1); p.dark(x+23,b-48,35,3,0.3); pxBeamH(p,x+27,b-50,27,wd);
-  if(bW)pxBoards(p,x+35,b-65,11,12); else pxWin(p,x+35,b-65,{lit:lit,w:11,h:12}); if(bR)pxMoss(p,x+47,b-58,7,11);
-  /* porch roof on brackets, door, step */
-  if(bW){ var dx=x+31,dy=b-32; p.rect(dx,dy,18,32,INK); p.rect(dx+1,dy+1,16,31,wd[2]); p.rect(dx+1,dy+1,1,31,wd[4]); p.rect(dx+2,dy+2,14,30,'#1f1428'); p.planksV(dx+3,dy+3,5,29,RP.woodG,3,4); p.planksV(dx+9,dy+9,6,23,RP.woodG,3,5); p.rect(dx+9,dy+8,6,1,INK); p.rect(dx+3,dy+7,5,1,RP.iron[1]); p.rect(dx+3,dy+25,11,1,RP.iron[1]); p.del; for(i=-3;i<21;i++){ var yy=dy+17-Math.round(i*0.28); p.set(dx+i,yy-1,INK); p.rect(dx+i,yy,1,2,RP.woodG[4]); p.set(dx+i,yy,RP.woodG[5]); p.set(dx+i,yy+2,RP.woodG[2]); p.set(dx+i,yy+3,INK); if(i===-3||i===20)p.rect(dx+i,yy,1,3,INK); if(i===0||i===17)p.set(dx+i,yy+1,INK); } }
-  else pxDoor(p,x+31,b-32,18,32,RP.woodR,{pane:1,lit:lit});
-  p.rect(x+24,b-37,32,5,INK); for(i=0;i<30;i++){ p.set(x+25+i,b-36,rf[i%5===4?2:5]); p.set(x+25+i,b-35,rf[i%5===4?1:4]); p.set(x+25+i,b-34,rf[i%5===4?1:3]); } p.dark(x+32,b-31,16,3,0.35);
-  if(bR){ p.rect(x+40,b-37,6,3,'#24152a'); p.rect(x+40,b-34,6,1,wd[3]); }
-  pxStep(p,x+29,b-2,22);
-  if(!bW)pxLamp(p,x+26,b-29,lit);
-  p.outline();
-  if(bF){ pxIvy(p,x-3,b-40,13,42,3); pxIvy(p,x+66,b-30,14,30,6); pxTufts(p,x-3,x+30,b+1,3,0.8); pxTufts(p,x+52,x+98,b+1,5,0.8); } else { pxIvy(p,x+88,b-34,11,34,4); pxTufts(p,x-2,x+27,b+1,3,0.35); pxTufts(p,x+54,x+96,b+1,5,0.4); }
-  if(bR){ [[-4,1],[14,2],[60,2],[84,1],[90,3],[66,4]].forEach(function(q,n){ p.rect(x+q[0],b+q[1]-2,6,4,INK); p.rect(x+q[0]+1,b+q[1]-1,4,1,RP.roofR[4]); p.rect(x+q[0]+1,b+q[1],4,1,RP.roofR[n%2?2:3]); }); p.art(x+58,b-91,['.kk....','okkk...','.kikkk.','..kkkkk','...k.k.'],{k:INK,o:RP.gold[3],i:RP.iron[2]}); }
+/* ---- grandfather's house, 6x5, door tile 2. The big red roof is the idea. Flags: lit; R broken roof, W broken windows and door, F cracked walls ---- */
+function hsHole(p,cx,cy,rx,ry,seed,r){ var x,y,m={}; for(y=cy-ry-1;y<=cy+ry+1;y++)for(x=cx-rx-1;x<=cx+rx+1;x++){ var u=(x-cx)/rx,v=(y-cy)/ry; if(u*u+v*v<0.55+0.6*ph(Math.floor(x/5),Math.floor(y/6),seed)&&p.has(x,y))m[x+','+y]=1; }
+  for(var k in m){ var q=k.split(','); x=+q[0]; y=+q[1]; var g=(x-cx+88)%11; p.set(x,y,!m[x+','+(y-1)]||!m[x+','+(y-2)]?'#1f1326':g<3?RP.woodG[g===2?1:2]:'#35202f'); }
+  for(k in m){ q=k.split(','); x=+q[0]; y=+q[1]; if(!m[x+','+(y+1)]&&p.has(x,y+1))p.set(x,y+1,r[5]); } }
+function hsMoss(p,x,y,w){ for(var i=0;i<w;i++){ var a=Math.round(Math.sin((i+0.5)/w*3.14)*3.4); for(var j=0;j<a;j++)if(p.has(x+i,y-j))p.set(x+i,y-j,RP.leaf[j>=a-1?4:j===0?2:3]); } }
+function hsPlank(p,x0,y0,x1,y1){ hsAdd(p,function(t){ for(var i=x0;i<=x1;i++){ var y=Math.round(y0+(y1-y0)*(i-x0)/(x1-x0)); t.set(i,y,RP.woodG[5]); t.rect(i,y+1,1,2,RP.woodG[4]); } }); }
+function hsBroken(p,x,y,w,h){ p.rect(x,y,w,h,RP.woodG[3]); p.rect(x,y,w,1,RP.woodG[4]); p.rect(x+2,y+2,w-4,h-4,'#2a1b35'); p.fn(x+2,y+h-7,5,5,function(X,Y,u,v){ return u<=v?RP.glass[2]:null; }); hsPlank(p,x-2,y+3,x+w+1,y+6); hsPlank(p,x-2,y+h-6,x+w+1,y+h-9); }
+SPX.h_home={w:124,h:114,ox:12,oy:106,opts:['','lit','R','RWF','W','F','WF'],draw:function(p,f,o){ o=o||''; var bR=o.indexOf('R')>=0,bW=o.indexOf('W')>=0,bF=o.indexOf('F')>=0,lit=o.indexOf('lit')>=0&&!bW,x=12,W=96,b=106,rf=bR?HR.faded:RP.roofR,wl=bF?HR.dirty:HR.cream,cx=x+40,i,j,g=function(d){ return d*1.3; };
+  hsWall(p,x,b-42,W,42,wl,{seed:3}); hsBase(p,x,b,W,5); hsShade(p,x,b-38,W,4);
+  if(bF){ [[x+6,b-16,14,7],[x+76,b-34,13,6]].forEach(function(q,k){ p.rect(q[0]+1,q[1]-1,q[2]-2,q[3]+2,wl[2]); p.rect(q[0],q[1],q[2],q[3],RP.brick[3]); p.rect(q[0],q[1]+3,q[2],1,RP.brick[2]); p.rect(q[0]+4,q[1],1,3,RP.brick[2]); p.rect(q[0]+9,q[1]+4,1,3,RP.brick[2]); });
+    var X=x+58; for(i=0;i<22;i++){ p.set(X,b-37+i,wl[1]); if(i%5===3){ X+=ph(i,2,3)<0.5?-1:1; p.set(X,b-37+i,wl[1]); } } p.rect(x+66,b-4,9,4,'#2a1b2c'); }
+  [0,25,53,W-4].forEach(function(q){ hsBeam(p,x+q,b-37,4,31); }); hsBeam(p,x,b-9,26,3); hsBeam(p,x+55,b-9,W-55,3);
+  if(bR)hsChim(p,x+76,b-92,11,16,hMix(RP.brick,RP.woodG,0.3)); else hsChim(p,x+76,b-101,11,20); if(bR){ p.del(x+75,b-92,5,4); p.del(x+80,b-92,3,2); }
+  var t=new Px(p.w,p.h); hsRoof(t,x-7,b-88,W+14,51,rf,{seed:4});
+  if(bR){ for(i=0;i<p.w;i++){ var s=Math.round(5*Math.exp(-Math.pow((i-x-58)/20,2))); for(j=b-88;j<b-36;j++){ var v=(j-b+88)/51; if(j<b-88+s)continue; var sj=Math.round(j-s*(1-v)); if(t.has(i,sj))p.set(i,j,t.hex(i,sj)); } }
+    hsHole(p,x+76,b-62,15,11,3,rf); hsHole(p,x+7,b-54,7,6,5,rf); [[14,-76],[62,-48]].forEach(function(q){ p.rect(x+q[0],b+q[1],8,4,rf[1]); }); hsMoss(p,x-4,b-39,16); hsMoss(p,x+84,b-76,12); } else p.blit(t,0,0);
+  hsGW(p,cx,b-79,19,19,g,b-37,wl,{}); hsChev(p,cx,b-82,24,24,g,11,rf,{seed:1,on:rf[2]}); if(bR)hsMoss(p,cx+9,b-61,9);
+  if(bW)hsBroken(p,cx-6,b-59,13,13); else hsWin(p,cx-6,b-59,13,12,{lit:lit}); hsBeam(p,cx-22,b-39,45,3);
+  if(bW){ hsBroken(p,x+6,b-31,18,18); hsBroken(p,x+67,b-31,18,18); } else { hsWin(p,x+6,b-31,18,17,{lit:lit}); hsWin(p,x+67,b-31,18,17,{lit:lit}); hsBox(p,x+66,b-12,20,RP.gold); }
+  if(bW){ p.rect(x+30,b-31,20,31,RP.woodG[4]); p.rect(x+32,b-29,16,29,'#2a1b35'); p.rect(x+32,b-29,8,29,RP.woodG[3]); p.rect(x+32,b-29,1,29,RP.woodG[4]); p.rect(x+39,b-29,1,29,RP.woodG[1]); p.rect(x+40,b-15,8,15,RP.woodG[3]); p.rect(x+40,b-15,8,1,RP.woodG[1]); hsPlank(p,x+27,b-12,x+52,b-19); } else hsDoor(p,x+32,b-30,16,30,RP.woodR,{lit:lit});
+  hsStep(p,x+29,b,22); hsOut(p);
+  if(bF){ pxIvy(p,x+86,b-36,12,37,3); pxTufts(p,x-2,x+28,b+1,3,0.6); pxTufts(p,x+53,x+96,b+1,5,0.6); } else hsGrass(p,x,x+28,b,3);
+  if(bR)[[56,2],[82,3],[16,3]].forEach(function(q){ p.rect(x+q[0],b+q[1]-2,6,3,RP.roofR[3]); p.rect(x+q[0],b+q[1]-2,6,1,RP.roofR[4]); p.rect(x+q[0],b+q[1]+1,6,1,RP.roofR[0]); });
   pxCast(p,x,b,W,40); }};
 /* pieces of the fallen fence */
 SPX.h_fence={w:48,h:26,ox:0,oy:22,n:2,draw:function(p,f){ var r=RP.woodG; function post(x,y,h,l){ for(var j=0;j<h;j++){ var q=Math.round(l*(1-j/h)); p.rect(x+q,y+j,4,1,r[3]); p.set(x+q,y+j,r[5]); p.set(x+q+3,y+j,r[1]); if(j%5===2)p.set(x+q+1,y+j,r[2]); } p.rect(x+Math.round(l),y,4,1,r[5]); }
