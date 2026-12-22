@@ -23,8 +23,8 @@ function hwState(k){ var w=hwAt(k); if(!w)return hwHired(k)?T2('болеет','i
   if(k==='spin'){ if(S.wool<needOf('spinner'))return T2('ждёт шерсть: принесите её в дом','waiting for wool: bring some home'); if(S.stock.yarn>=stockCap())return T2('некуда класть пряжу','no room for yarn'); return T2('прядёт','spinning'); }
   if(!S.rep.loom)return T2('станок сломан','the loom is broken'); if(S.stock.yarn<needOf('loom'))return T2('ждёт пряжу','waiting for yarn'); if(S.stock.cloth>=stockCap())return T2('некуда класть ткань','no room for cloth'); return T2('ткёт','weaving'); }
 function hwDraw(dr){
-  ['spin','weave'].forEach(function(k){ var w=hwAt(k); if(!w)return; var fx=k==='spin'?2*T+11:9*T+12, fy=3*T+13, d=k==='spin'?2:3, wk=HWON[k];
-    dr.push({y:4*T+1,f:function(){ var bob=wk&&(Math.floor(performance.now()/300)%2)?1:0; drawChar(palFor(w.id),d,0,fx,fy+bob); }}); });
+  ['spin','weave'].forEach(function(k){ var w=hwAt(k); if(!w)return; var fx=k==='spin'?2*T+11:5*T+12, fy=k==='spin'?4*T+13:7*T+13, d=k==='spin'?2:3, wk=HWON[k];
+    dr.push({y:(k==='spin'?5:8)*T+1,f:function(){ var bob=wk&&(Math.floor(performance.now()/300)%2)?1:0; drawChar(palFor(w.id),d,0,fx,fy+bob); }}); });
 }
 /* wool gets dearer as the mills multiply */
 var WOOLERA=[1,1,1,1.05,1.15,1.25,1.35,1.5,1.5];

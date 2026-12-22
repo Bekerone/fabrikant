@@ -42,11 +42,11 @@ function loveMoveIn(k){
   var l=S.love; if(disabled('moveIn:'+k))return;
   S.money-=5; l.s='home'; l.mv=S.day; note(npcName(k)+(LANG==='en'?' will move into your house tomorrow.':' переедет к вам завтра.')); save(); renderDlg();
 }
-function faceHomePartner(){ if(DLG==='npc'&&P.sc==='home'&&homeActive()&&NSEL===S.love.p){ var fx=5.2*T-P.x, fy=4*T+14-P.y; P.d=Math.abs(fx)>Math.abs(fy)?(fx>0?2:3):(fy>0?0:1); P.w=0; } }
+function faceHomePartner(){ if(DLG==='npc'&&P.sc==='home'&&homeActive()&&NSEL===S.love.p){ var fx=11.5*T-P.x, fy=5*T+14-P.y; P.d=Math.abs(fx)>Math.abs(fy)?(fx>0?2:3):(fy>0?0:1); P.w=0; } }
 function partnerNear(){
   if(!homeActive())return null;
   var k=S.love.p;
-  return {x:5.4,y:4,r:2.2,label:'Поговорить: '+npcName(k),fn:function(){ openNpc(k); }};
+  return {x:11.6,y:5.2,r:2,label:'Поговорить: '+npcName(k),fn:function(){ openNpc(k); }};
 }
 function drawHomeLove(dr,t){
   if(S.love&&S.love.p&&S.love.s==='home'){

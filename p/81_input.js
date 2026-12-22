@@ -2,7 +2,7 @@
 var keys={}, vk={}, FADE=null, lastPrompt='';
 function goToBed(forced){
   if(M){M=null;setHint('');} if(DLG&&DLG!=='summary'){DLG='';document.getElementById('dlg').hidden=true;} MODE='walk';
-  endDay(); FADE={t:0,w:{to:'home',sx:152,sy:88,d:0},done:false};
+  endDay(); FADE={t:0,w:{to:'home',sx:232,sy:88,d:0},done:false};
   if(forced)note('Наступила полночь, вы заснули от усталости.');
 }
 function sleep(){ goToBed(false); }

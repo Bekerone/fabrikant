@@ -6,6 +6,7 @@ function fit(){
 cvs=document.getElementById('g'); ctx=cvs.getContext('2d'); ctx.imageSmoothingEnabled=false;
 S=load(); P=S.pl;
 if(['village','home','yard','factory','casino'].indexOf(P.sc)<0||(P.sc==='factory'&&!S.hall)){P.sc='home';P.x=88;P.y=100;P.d=0;}
+if(P.sc==='home'){ var hs=getScene('home'); if(hs.solid(Math.floor(P.x/T),Math.floor(P.y/T))){ P.x=152; P.y=120; P.d=0; } }
 if(P.sc==='factory'){ var f0=getScene('factory'); P.x=f0.doorX*FT+FT/2; P.y=(f0.h-1)*FT-2; }
 ensureGrid(); if(!S.cands||!S.cands.length)S.cands=[genCand(),genCand(),genCand()];
 renderTools(); fit(); window.addEventListener('resize',fit); document.addEventListener('fullscreenchange',function(){setTimeout(fit,50);}); if(window.ResizeObserver)new ResizeObserver(fit).observe(document.getElementById('stage')); update();

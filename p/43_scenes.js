@@ -55,7 +55,7 @@ function buildVillage(){
   trees.sort(function(a,b){return a.y-b.y;});
   return {w:w,h:h,base:base,trees:trees,
     solid:function(tx,ty){ if(tx<0||ty<0||tx>=w||ty>=h)return true; if(tx===45&&ty===24)return !S.hall; return !!sol[ty*w+tx]; },
-    warps:[{x:7,y:9,to:'home',sx:88,sy:126,d:1},{x:45,y:24,to:'factory',req:function(){return S.hall;}}],
+    warps:[{x:7,y:9,to:'home',sx:152,sy:158,d:1},{x:45,y:24,to:'factory',req:function(){return S.hall;}}],
     inter:[
       {x:18.5+VL.sq[0],y:7.5+VL.sq[1],r:2.2,label:'Поговорить с торговцем',fn:function(){openDlg('market');}},
       {x:11.5+VL.shop[0],y:8.4+VL.shop[1],r:1.8,label:'Войти в строительный магазин',fn:function(){openDlg('shop');}},
@@ -77,24 +77,24 @@ function buildVillage(){
     ]};
 }
 function buildHome(){
-  var w=12,h=9;
+  var w=18,h=11, F={'9,2':1,'3,4':1,'3,7':1,'4,7':1,'15,2':1,'15,3':1,'15,4':1,'13,7':1,'1,9':1,'6,9':1,'7,9':1};
   return {w:w,h:h,
     solid:function(tx,ty){
       if(tx<0||ty<0||tx>=w||ty>=h)return true;
-      if(tx===0||tx===w-1)return true; if(ty<2)return !(tx===9&&ty===1); if(tx===1&&ty===6)return true; if(ty===h-1)return tx!==5;
-      if(ty===3&&(tx===3||tx===7||tx===8))return true; if(tx===10&&(ty===3||ty===4))return true; if(ty===6&&(tx===3||tx===4))return true; if(tx===9&&ty===6)return true; if(S.houseDone&&tx===10&&ty===5)return true; if(tx===6&&ty===2)return true;
-      return false;
+      if(tx===0||tx===w-1)return true; if(ty<2)return !(tx===12&&ty===1); if(ty===h-1)return tx!==9;
+      if(S.houseDone&&tx===15&&ty===6)return true;
+      return !!F[tx+','+ty];
     },
-    warps:[{x:5,y:8,to:'village',sx:120,sy:174,d:0},{x:9,y:1,to:'yard',sx:9*T+8,sy:3*T+6,d:0}],
+    warps:[{x:9,y:10,to:'village',sx:120,sy:174,d:0},{x:12,y:1,to:'yard',sx:9*T+8,sy:3*T+6,d:0}],
     inter:[
-      {x:6.5,y:3.4,r:1.6,label:'Печь: приготовить еду',fn:function(){openDlg('stove');}},
-      {x:3.5,y:3.5,r:1.9,label:'Прясть пряжу (мини-игра)',fn:function(){startSpin();}},
-      {x:8,y:3.5,r:2.2,label:function(){return S.rep.loom?'Ткать ткань (мини-игра)':'Сломанный станок: нужен ремонт';},fn:function(){ if(S.rep.loom)startWeave(); else openDlg('house'); }},
-      {x:2,y:6.6,r:1.7,label:'Ящик с инструментами и список ремонта',fn:function(){openDlg('house');}},
-      {x:10.5,y:5.6,r:1.4,show:function(){return !!S.houseDone;},label:function(){return LANG==='en'?'Diary: turn the pages':'Дневник: пролистать время';},night:1,fn:function(){openDlg('diary');}},
-      {x:10.5,y:4,r:1.9,label:'Лечь спать и перейти к следующему дню',night:1,fn:function(){sleep();}},
-      {x:9.5,y:6.8,r:1.5,label:function(){return S.love&&S.love.tbl?'Взять хлеб со стола':(LANG==='en'?'Table':'Стол');},fn:function(){tableTake();}},
-      {x:3.8,y:6.5,r:1.7,label:'Мешки с шерстью',fn:function(){say('В мешках '+S.wool+' шерсти. Докупить можно у торговца на площади.');}}
+      {x:9.5,y:3.4,r:1.6,label:'Печь: приготовить еду',fn:function(){openDlg('stove');}},
+      {x:3.5,y:4.5,r:1.9,label:'Прясть пряжу (мини-игра)',fn:function(){startSpin();}},
+      {x:4,y:7.6,r:2.2,label:function(){return S.rep.loom?'Ткать ткань (мини-игра)':'Сломанный станок: нужен ремонт';},fn:function(){ if(S.rep.loom)startWeave(); else openDlg('house'); }},
+      {x:2,y:9.5,r:1.7,label:'Ящик с инструментами и список ремонта',fn:function(){openDlg('house');}},
+      {x:15.5,y:6.6,r:1.4,show:function(){return !!S.houseDone;},label:function(){return LANG==='en'?'Diary: turn the pages':'Дневник: пролистать время';},night:1,fn:function(){openDlg('diary');}},
+      {x:15.5,y:4,r:1.9,label:'Лечь спать и перейти к следующему дню',night:1,fn:function(){sleep();}},
+      {x:13.5,y:7.8,r:1.5,label:function(){return S.love&&S.love.tbl?'Взять хлеб со стола':(LANG==='en'?'Table':'Стол');},fn:function(){tableTake();}},
+      {x:7,y:9.5,r:1.7,label:'Мешки с шерстью',fn:function(){say('В мешках '+S.wool+' шерсти. Докупить можно у торговца на площади.');}}
     ]};
 }
 function factoryScene(){

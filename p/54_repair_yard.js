@@ -89,7 +89,7 @@ function buildYard(){
   var w=12,h=8;
   return {w:w,h:h,
     solid:function(tx,ty){ if(tx<0||ty<0||tx>=w||ty>=h)return true; if(tx===0||tx===w-1||ty===h-1)return true; if(ty<2)return !(tx===9&&ty===1); if(ty===2&&(tx===1||tx===2))return true; if(tx===9&&ty===5)return true; return false; },
-    warps:[{x:9,y:1,to:'home',sx:9*T+8,sy:3*T+6,d:0}],
+    warps:[{x:9,y:1,to:'home',sx:12*T+8,sy:3*T+6,d:0}],
     inter:[{x:6,y:6.7,r:3.6,label:function(){return S.rep.fence?(S.sheep>0?T2('Стричь овец (мини-игра)','Shear the sheep (mini-game)'):T2('Двор для овец','Sheep yard')):'Дырявый забор: нужен ремонт';},fn:function(){ if(!S.rep.fence)openDlg('house'); else if(S.sheep>0)startOwnShear(); else say(T2('Во дворе пока нет овец. Овец покупают у торговца на площади.','No sheep in the yard yet. Sheep are sold by the merchant in the square.')); }}]};
 }
 function drawSheep(x,y,dir){
