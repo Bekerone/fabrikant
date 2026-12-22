@@ -64,11 +64,11 @@ function moveBelts(){
 function dockAuto(){ var f=false; forCells(function(c){ if(c.type==='dock'&&c.auto!==false)f=true; }); withOther(function(){ forCells(function(c){ if(c.type==='dock'&&c.auto!==false)f=true; }); }); return f; }
 function gateReserve(){ return 0; }
 function gateNeed(){ var ns=0, nw=0; forCells(function(c){ if(c.type==='spinner'){ ns++; nw+=c.inb||0; } else if(c.type==='belt'&&c.item&&c.item.t==='wool')nw++; }); return nw<ns*6; }
-function woolBill(x){ S.wbill=(S.wbill||0)+x; S.ds.exp.wool=(S.ds.exp.wool||0)+x; }
+function woolBill(x){ drSum('woolUsed',1); S.wbill=(S.wbill||0)+x; S.ds.exp.wool=(S.ds.exp.wool||0)+x; }
 var WCREDIT=300;
 function wCredit(){ var n=0, f=function(c){ if(c.type==='spinner')n++; }; forCells(f); withOther(function(){ forCells(f); }); return WCREDIT*Math.max(1,n); }
 function GATET(){ return invHas('steam')?1.0:1.5; }
-function gateOK(){ if(!gateNeed())return false; if((S.wbill||0)+WP()<=S.money+wCredit())return true; S.gateBlk=1; return false; }
+function gateOK(){ if(!gateNeed()||drFirst('woolStop'))return false; if((S.wbill||0)+WP()<=S.money+wCredit())return true; S.gateBlk=1; return false; }
 function step(dt){
   var gdt=dt*TSC; skTick(); S.t+=dt; calTick(); S.dayT+=gdt; if(S.buffs){ S.buffs.fast=Math.max(0,S.buffs.fast-gdt); S.buffs.sharp=Math.max(0,S.buffs.sharp-gdt); }
   if(S.dayT>=DAY){ S.dayT=DAY; gdt=0; }
@@ -100,7 +100,7 @@ function loanOverdue(){ var l=loanLeft(); return l!==null&&l<=0; }
 /* overdue loan: the bank keeps 15% of every sale */
 function loanCut(earn){ if(earn<=0||!loanOverdue())return 0; var cut=Math.min(earn*0.15,S.loan); S.loan-=cut; S.money-=cut; if(S.loan<0.01){ S.loan=0; S.loanDay=-1; } return cut; }
 function endDay(){
-  var ds=S.ds, wages=mgrDay(); S.workers.forEach(function(w){if(w.home){w.energy=100;return;} wages+=w.wage*(1-bonus('wageD')-(skHas('k6')?0.10:0));w.energy=Math.min(100,w.energy+60);});
+  var ds=S.ds, wages=mgrDay(); S.workers.forEach(function(w){if(w.home){w.energy=100;return;} wages+=w.wage*drMul('wageK')*(1-bonus('wageD')-(skHas('k6')?0.10:0));w.energy=Math.min(100,w.energy+60);});
   var oldP={wool:S.mwool,yarn:mprice('yarn'),cloth:mprice('cloth')};
   var interest=S.loan*loanRate(); S.money-=wages+interest; ds.exp.wages=(ds.exp.wages||0)+wages; ds.exp.interest=interest;
   fineClamp(); mkDay(ds); if(S.wbill){ S.money-=S.wbill; S.wbill=0; } { var nst=0; var cst=function(c){ if(c.type==='wheel'&&c.v==='steam')nst++; }; forCells(cst); withOther(function(){ forCells(cst); }); if(nst){ var coal=nst*8; S.money-=coal; ds.exp.trade=(ds.exp.trade||0)+coal; } }
@@ -116,7 +116,7 @@ function endDay(){
   loveMorning(); rivalDay(revT); skDay(revT); ordDay();
   { var gon=false, gf=function(c){ if(c.type==='gate'&&c.on)gon=true; }; forCells(gf); withOther(function(){ forCells(gf); }); var blk=S.gateBlk; S.gateBlk=0; if(gon&&blk){ note(T2('⚠ Закупщикам не хватило денег на шерсть: в долг дают не больше '+fmt(wCredit())+'. Продайте товар, сократите расходы или возьмите кредит в конторе.','⚠ The buyers ran short of money for wool: you can owe at most '+fmt(wCredit())+'. Sell goods, cut costs or take a loan at the office.')); loanOfferCheck(); } }
 
-  S.day++; ordNewDay(); calDay(); taxDay(); var spN=S.items.filter(function(i){return !TRINK[i.t]&&S.day-i.d===SPOIL;}).length; if(spN)note('Испортилось еды: '+spN+'.');
+  S.day++; ordNewDay(); calDay(); taxDay(); drDay(); var spN=S.items.filter(function(i){return !TRINK[i.t]&&S.day-i.d===SPOIL;}).length; if(spN)note('Испортилось еды: '+spN+'.');
   { var ll=loanLeft(); if(ll!==null){ if(ll<=0)note('Кредит просрочен: банк забирает 15% с каждой продажи, пока вы не вернёте долг.'); else if(ll<=3)note('До срока по кредиту осталось дней: '+ll+'.'); } }
   S.ds=newDs(); S.news=[]; S.dayT=0;
   ['yarn','cloth'].forEach(function(p){S.sat[p]*=0.2;});

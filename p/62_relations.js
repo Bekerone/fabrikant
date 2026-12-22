@@ -136,7 +136,7 @@ function bonus(e){
   for(var k in BON){ var b=BON[k]; if(b.e!==e)continue; var l=relLevel(k); if(l>=2){ var v=b.v[Math.min(l,4)-2]; tot+=b.k==='p'?v/100:v; } }
   return BON_CAP[e]!==undefined?Math.min(BON_CAP[e],tot):tot;
 }
-function WP(){ return (calWm()?calWm().v:1)*S.mwool*(1-bonus('woolD'))*(1-skv('wool'))*rivalWoolMul(); }
+function WP(){ return (calWm()?calWm().v:1)*S.mwool*(1-bonus('woolD'))*(1-skv('wool'))*rivalWoolMul()*drMul("woolK"); }
 function matP(k){ return MATS[k].p*(1-bonus('shopD')); }
 function cafeP(k){ return FOODS[k].cafe*(1-bonus('cafeD')); }
 function cookE(k){ return FOODS[k].cook*(1-bonus('cookD')); }

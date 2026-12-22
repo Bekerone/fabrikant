@@ -24,7 +24,7 @@ const run=async(style)=>{const p=await b.newPage();const errs=[];p.on('pageerror
   const log={style,days:{},lines:0};
   const mark=k=>{if(!log.days[k])log.days[k]=S.day+1;};
   let hold=0;
-  for(let i=0;i<600&&!f.mkS().won;i++){
+  for(let i=0;i<700&&!f.mkS().won;i++){
     const m=f.mkS(), c=f.calS(); c.ev=null; c.broken=0; c.mgr=lines.length>=4?1:0; f.ordS().act=[];
     if(S.day%K.every===0){ for(let n=0;n<K.buys;n++){
       const full=lines.length>=plan().length;
@@ -41,6 +41,11 @@ const run=async(style)=>{const p=await b.newPage();const errs=[];p.on('pageerror
     f.INV.forEach(u=>{ const st=f.invS(u.id); if(st.q>=4)return; let pr=null;
       if(K.spons&&u.spons&&S.day>=u.proto&&S.money>=u.spons+K.res)pr=u.spons; else if(S.day>=u.rel&&u.fee&&S.money>=(u.fee.money||0)+K.res)pr=u.fee.money||0;
       if(pr!==null){ S.money-=pr; st.q=4; mark('inv_'+u.id); } });
+    // мюль-машины после изобретения: тонкая пряжа
+    if(f.invS('mule').q>=4&&S.grid){ S.grid.forEach(r=>r.forEach(cl=>{ if(cl&&cl.type==='spinner'&&cl.v!=='mule'&&S.money>200+K.res){S.money-=200;cl.v='mule';} })); }
+    // черновики: всплывающие решения и подъём мануфактур
+    if(f.drS){ for(let q=0;q<9&&f.drS().pop.length;q++){ const h=f.drS().pop[0], v=f.drView(); const first=(h.m==='fight'&&v&&v.o.length>1&&/лавоч|shopkeep/.test(v.o[1][0]))?1:0; if(!f.drChoose(first)&&!f.drChoose((v.o.length-1))&&!f.drChoose(0))break; (log.pop=log.pop||{})[h.m]=((log.pop||{})[h.m]||0)+1; }
+      if(f.DRM.some(d=>d.name==='mill'))Object.keys(m.bought).forEach(x=>{ if(f.miLv(x)<3){ if(f.miLv(x)===1&&S.money>10000&&S.stock.cloth<120)S.stock.cloth=120; if(!f.miWhy(x)){ f.drAct({m:'mill',c:x}); mark('mill_'+x+'_'+f.miLv(x)); } } }); }
     ['man','liv','lon','gla'].forEach(x=>{ if(!f.mkBuyWhy(x)){ const pr=f.mkBuyPrice(x); if(S.money>=pr){ m.bv[x]=f.compVol(x); S.money-=pr; m.bought[x]=1; mark('buy_'+x); } } });
     const d0=S.day; f.diarySkip(1); if(S.day===d0){log.stuck=f.skipWhy(1);break;}
     const nat=f.mkNat().you; if(nat>=0.1)mark('share10'); if(nat>=0.25)mark('share25'); if(nat>=0.5)mark('share50');
