@@ -37,7 +37,7 @@ function buildVillage(){
   function tree(x,y,b){ if(sol[y*w+x])return; trees.push({x:x,y:y,k:H(x,y,51),b:b}); sol[y*w+x]=1; }
   var bld=new Uint8Array(sol);
   /* a crown is three tiles tall: it must not hide a door, a facade or people on a lane right behind it */
-  function clear(x,y,up){ if((x>=49&&y>=5&&y<=14)||(x<=5&&y>=8&&y<=15)||x<2||y<4||x>w-5||y>h-3||res[y*w+x]||sol[y*w+x])return false;
+  function clear(x,y,up){ if((x>=49&&y>=5&&y<=14)||(x>=46&&y>=24&&y<=28)||(x>=45&&y>=29&&y<=34)||(x<=5&&y>=8&&y<=15)||x<2||y<4||x>w-5||y>h-3||res[y*w+x]||sol[y*w+x])return false;
     for(var a=-1;a<=1;a++)for(var b=1;b<=up;b++){ var k=(y-b)*w+x+a; if(bld[k]||(base[k]===1&&a===0)||base[k]===3)return false; } return true; }
   function near(x,y,d){ return trees.some(function(q){ return Math.abs(q.x-x)<=d&&Math.abs(q.y-y)<=d; }); }
   /* groves on the commons */

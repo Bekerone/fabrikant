@@ -48,7 +48,7 @@ SPX.h_wwheel={w:34,h:34,ox:16,oy:16,n:6,draw:function(p,f){ var cx=15,cy=16,r=8,
   for(k=0;k<8;k++){ a=a0+k*Math.PI/4; for(q=2;q<r-1;q++){ X=Math.round(cx+Math.cos(a)*q); Y=Math.round(cy+Math.sin(a)*q); p.set(X,Y+1,RP.wood[1]); p.set(X,Y,RP.wood[k%2?4:5]); } }
   p.ring(cx,cy,r-1,function(x,y,u,v){ return u+v<-0.3?RP.wood[5]:u+v>0.7?RP.wood[2]:RP.wood[4]; },1); p.ring(cx,cy,r-2,function(x,y,u,v){ return u+v<0.2?RP.wood[3]:RP.wood[2]; },1);
   p.ell(cx,cy,2,2,RP.iron[1]); p.ell(cx,cy,1,1,RP.iron[3]); p.set(cx-1,cy-1,RP.iron[5]); p.set(cx,cy,RP.brass[4]);
-  p.outline();
+  hsOut(p);
   /* river covers the lowest paddles; foam where they dip */
   for(q=cy+7;q<p.h;q++)for(X=0;X<p.w;X++)if(p.has(X,q))p.set(X,q,q>cy+9?RP.water[1]+'cc':RP.water[2]+'99');
   for(X=5;X<27;X++){ var n=ph((X+f*3)>>1,f,7),y0=cy+7+Math.round(Math.sin(X*0.8+f)*0.8); if(n>0.35){ p.set(X,y0,RP.water[5]); if(n>0.7){ p.set(X,y0+1,RP.water[4]); p.set(X+1,y0+2,RP.water[4]); } } }

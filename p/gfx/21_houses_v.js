@@ -25,11 +25,11 @@ SPX.h_office={w:142,h:118,ox:14,oy:110,opts:['','lit'],draw:function(p,f,o){ var
   hsChim(p,x+11,b-106,11,24);
   hsRoof(p,x-6,b-96,W+12,40,RP.roofS,{L:function(t){ return 20*(1-t); },seed:9});
   [x+8,x+86].forEach(function(q){ hsWin(p,q,b-44,18,28,{lit:lit,ah:8,fr:HR.stone}); });
-  p.rect(cx-20,b-58,41,58,hM(s[3],s[2],0.75)); p.dark(cx-20,b-58,41,6,0.22);
+  hsWall(p,cx-20,b-58,41,58,hMix(s,s.map(function(c){ return s[1]; }),0.22),{kind:'stone',seed:3}); p.dark(cx-20,b-58,41,6,0.22);
   hsDoor(p,cx-9,b-32,18,32,RP.roofG,{lit:lit});
-  [cx-25,cx+18].forEach(function(q){ p.rect(q,b-58,8,58,w[4]); p.rect(q,b-58,2,58,w[5]); p.rect(q+6,b-58,2,58,w[2]); p.rect(q-1,b-58,10,3,w[4]); p.rect(q-1,b-55,10,1,w[2]); p.rect(q-1,b-4,10,4,w[3]); });
-  p.rect(cx-28,b-65,57,7,w[4]); p.rect(cx-28,b-65,57,1,w[5]); p.rect(cx-28,b-59,57,1,w[2]);
-  for(i=0;i<27;i++){ var hw=Math.round(30*(i+1)/27); p.rect(cx-hw,b-92+i,hw*2+1,1,w[3]); p.rect(cx-hw,b-92+i,4,1,w[5]); p.rect(cx+hw-3,b-92+i,4,1,w[2]); } p.rect(cx-30,b-66,61,1,w[2]);
+  [cx-25,cx+18].forEach(function(q){ p.rect(q,b-58,8,58,w[4]); p.rect(q,b-58,2,58,w[5]); p.rect(q+6,b-58,2,58,w[2]); p.rect(q+3,b-54,1,50,hM(w[4],w[2],0.6)); p.rect(q+5,b-54,1,50,hM(w[4],w[2],0.75)); p.rect(q,b-54,1,50,hM(w[5],w[2],0.35)); p.rect(q-1,b-58,10,3,w[4]); p.rect(q-1,b-55,10,1,w[2]); p.rect(q-1,b-4,10,4,w[3]); });
+  p.rect(cx-28,b-65,57,7,w[4]); p.rect(cx-28,b-65,57,1,w[5]); p.rect(cx-28,b-59,57,1,w[2]); [-15,0,14].forEach(function(q){ p.rect(cx+q,b-64,1,5,hM(w[4],w[2],0.6)); });
+  for(i=0;i<27;i++){ var hw=Math.round(30*(i+1)/27); p.rect(cx-hw,b-92+i,hw*2+1,1,w[3]); p.rect(cx-hw,b-92+i,4,1,w[5]); p.rect(cx+hw-3,b-92+i,4,1,w[2]); } [[-14,-78,29],[-21,-72,43]].forEach(function(q){ p.rect(cx+q[0],b+q[1],q[2],1,hM(w[3],w[2],0.55)); }); [[-12,-77,5],[13,-77,5],[-18,-71,5],[-4,-71,5],[9,-71,5],[19,-71,5]].forEach(function(q){ p.rect(cx+q[0],b+q[1],1,q[2],hM(w[3],w[2],0.55)); }); p.rect(cx-30,b-66,61,1,w[2]);
   hsDisc(p,cx,b-76,8,RP.gold,RP.gold[4],function(t){ pxIcon(t,'coin',cx-4,b-80); });
   p.rect(cx-28,b-3,57,2,RP.stone[5]); p.rect(cx-28,b-1,57,1,RP.stone[3]); p.rect(cx-28,b,57,2,RP.stone[4]); p.rect(cx-28,b+2,57,1,RP.stone[2]);
   hsOut(p); hsGrass(p,x,x+26,b,3); hsGrass(p,x+88,x+110,b,8); pxCast(p,x,b,W,46); }};
@@ -72,25 +72,30 @@ SPX.h_h4={w:100,h:104,ox:16,oy:96,opts:['','lit'],draw:function(p,f,o){ var lit=
   p.art(x+15,b-88,['.k.....k..........','kok...kok.........','kookkkookkkkkk....','koooooookoodoodkk.','kogooogokoodoodook','koowkwookoodoodook','kowwwwwokoooodddok','.kwwwwwkwwkddddddk','..kkkkkkkkkkkkkkk.'],{k:'#5a2a24',o:RP.leafO[4],d:RP.leafO[3],w:RP.wool[5],g:RP.leaf[2]});
   hsGrass(p,x,x+12,b,3); hsGrass(p,x+36,x+62,b,6); pxCast(p,x,b,W,38); }};
 
-/* school, 4x4, door 1: red boards and a white bell tower over the door */
-SPX.h_school={w:98,h:104,ox:14,oy:96,opts:['','lit'],draw:function(p,f,o){ var lit=o==='lit',x=14,W=64,b=96,i,cx=x+24,w=HR.white,rd=hMix(RP.roofR,RP.brick,0.35);
+/* school, 6x4, door centre x=40: red boards and a white bell tower over the door */
+SPX.h_school={w:130,h:104,ox:14,oy:96,opts:['','lit'],draw:function(p,f,o){ var lit=o==='lit',x=14,W=96,b=96,i,z,cx=x+40,w=HR.white,tw=hMix(w,HR.cream,0.3),rd=hMix(RP.roofR,RP.brick,0.35);
   hsWall(p,x,b-42,W,42,rd,{kind:'board'}); hsBase(p,x,b,W,4); hsShade(p,x,b-37,W,3);
-  hsRoof(p,x-6,b-68,W+12,32,HR.navy,{L:function(t){ return 6*(1-t); },seed:31});
-  hsWin(p,x+43,b-31,16,20,{lit:lit,ah:7,fr:HR.cream});
-  hsWall(p,cx-13,b-74,27,74,hMix(w,HR.cream,0.3),{kind:'board'}); hsBase(p,cx-13,b,27,4); p.dark(cx+14,b-66,3,62,0.2);
-  p.rect(cx-6,b-68,13,15,HR.navy[1]); p.rect(cx-5,b-69,11,1,HR.navy[1]); hsAdd(p,function(t){ t.rect(cx-1,b-66,3,2,RP.gold[3]); t.rect(cx-2,b-64,5,4,RP.gold[4]); t.rect(cx-3,b-60,7,2,RP.gold[3]); t.rect(cx-1,b-64,1,4,RP.gold[5]); t.rect(cx,b-58,1,1,RP.gold[1]); });
-  p.rect(cx-14,b-51,29,2,w[5]); p.rect(cx-14,b-49,29,1,w[2]);
-  for(i=0;i<13;i++){ var hw=Math.round(1+15*Math.pow(i/12,1.1)); p.rect(cx-hw,b-87+i,hw*2+1,1,HR.navy[3]); for(var z=-hw;z<=hw;z++)p.set(cx+z,b-87+i,hsTile(z+hw,i,HR.navy,5,6,3)); p.rect(cx-hw,b-87+i,2,1,HR.navy[5]); p.dark(cx+Math.round(hw*0.35),b-87+i,hw-Math.round(hw*0.35)+1,1,0.18); } p.rect(cx,b-88,1,2,RP.gold[4]); hsShade(p,cx-13,b-74,27,2);
+  hsRoof(p,x-6,b-70,W+12,34,HR.navy,{L:function(t){ return 7*(1-t); },seed:31});
+  [x+6,x+56,x+77].forEach(function(q){ hsWin(p,q,b-32,16,21,{lit:lit,ah:7,fr:HR.cream}); });
+  hsWall(p,cx-13,b-76,27,76,tw,{kind:'board'}); hsBase(p,cx-13,b,27,4); p.dark(cx+14,b-68,3,64,0.2);
+  p.rect(cx-6,b-70,13,16,HR.navy[1]); p.rect(cx-5,b-71,11,1,HR.navy[1]); hsAdd(p,function(t){ t.rect(cx-1,b-67,3,2,RP.gold[3]); t.rect(cx-2,b-65,5,4,RP.gold[4]); t.rect(cx-3,b-61,7,2,RP.gold[3]); t.rect(cx-1,b-65,1,4,RP.gold[5]); t.rect(cx,b-59,1,1,RP.gold[1]); });
+  p.rect(cx-14,b-52,29,2,w[5]); p.rect(cx-14,b-50,29,1,w[2]);
+  for(i=0;i<14;i++){ var hw=Math.round(1+15*Math.pow(i/13,1.1)),n=Math.round(hw*0.35); for(z=-hw;z<=hw;z++)p.set(cx+z,b-90+i,hsTile(z+hw,i,HR.navy,5,6,3)); p.rect(cx-hw,b-90+i,2,1,HR.navy[5]); p.dark(cx+n,b-90+i,hw-n+1,1,0.18); } p.rect(cx,b-91,1,2,RP.gold[4]); hsShade(p,cx-13,b-76,27,2);
   hsDoor(p,cx-8,b-29,16,29,HR.navy,{lit:lit}); hsStep(p,cx-11,b,22);
-  hsOut(p); hsGrass(p,x,x+10,b,3); hsGrass(p,x+38,x+62,b,6); pxCast(p,x,b,W,36); }};
+  hsOut(p); hsGrass(p,x,x+25,b,3); hsGrass(p,x+56,x+94,b,6); pxCast(p,x,b,W,36); }};
 
-/* doctor, 4x4, door 1: mint walls, white cornice, a large green cross */
-SPX.h_doctor={w:92,h:104,ox:14,oy:96,opts:['','lit'],draw:function(p,f,o){ var lit=o==='lit',x=14,W=64,b=96,m=HR.mint,w=HR.white,cx=x+24;
-  hsChim(p,x+47,b-86,10,20,HR.stone); hsRoof(p,x-1,b-78,W+2,24,RP.roofT,{L:function(t){ return 16*(1-t); },seed:41});
+/* doctor, 6x4, door centre x=40: mint walls, green cross, the chemist's window */
+SPX.h_doctor={w:126,h:104,ox:14,oy:96,opts:['','lit'],draw:function(p,f,o){ var lit=o==='lit',x=14,W=96,b=96,m=HR.mint,w=HR.white,fr=HR.cream,cx=x+40,g=lit?RP.glow:RP.glass;
+  hsChim(p,x+72,b-87,11,20,HR.stone); hsRoof(p,x-1,b-80,W+2,26,RP.roofT,{L:function(t){ return 18*(1-t); },seed:41});
   hsWall(p,x,b-52,W,52,m,{kind:'brick',seed:14}); hsBase(p,x,b,W,4,RP.stone); p.rect(x-3,b-56,W+6,6,w[4]); p.rect(x-3,b-56,W+6,1,w[5]); p.rect(x-3,b-51,W+6,1,w[2]); hsShade(p,x,b-50,W,3);
   hsAdd(p,function(t){ t.rect(cx-7,b-47,15,13,'#fffaf0'); t.rect(cx-7,b-35,15,1,w[2]); t.rect(cx-1,b-46,3,11,RP.leaf[2]); t.rect(cx-5,b-42,11,3,RP.leaf[2]); t.rect(cx-1,b-46,1,11,RP.leaf[3]); });
-  hsWin(p,x+39,b-38,19,24,{lit:lit,fr:HR.cream}); hsDoor(p,x+16,b-29,16,29,RP.roofT,{lit:lit,fr:HR.stone}); hsStep(p,x+13,b,22);
-  hsOut(p); hsGrass(p,x,x+12,b,3); hsGrass(p,x+38,x+62,b,6); pxCast(p,x,b,W,30,4); }};
+  hsWin(p,x+6,b-37,18,23,{lit:lit,fr:fr});
+  /* the chemist's window: one wide pane with three lights and a row of coloured flasks */
+  var X=x+56,Y=b-39,i; if(lit)p.light(X-2,Y-2,37,33,0.12); p.rect(X,Y,33,30,fr[4]); p.rect(X,Y,33,1,fr[5]); p.rect(X+32,Y+1,1,29,fr[2]); p.fn(X+2,Y+3,29,17,function(A,B,u,v){ if(u===9||u===19)return fr[4]; var d=u+v; return v===0?g[lit?2:1]:(d>12&&d<16)||(d>30&&d<34)?g[4]:g[3]; });
+  [[RP.red,2],[RP.gold,9],[RP.leaf,16],[RP.velvet,23]].forEach(function(q,k){ var c=q[0],B=X+2+q[1]; p.rect(B+1,Y+10,2,3,c[2]); p.rect(B,Y+13,5,6,c[3]); p.rect(B,Y+13,2,4,c[4]); p.rect(B+4,Y+14,1,5,c[2]); p.rect(B+1,Y+9,3,1,RP.wood[2]); p.rect(B+3,Y+10,1,3,c[2]); });
+  p.rect(X+2,Y+19,29,1,RP.wood[3]); p.rect(X-1,Y+20,35,2,fr[5]); p.rect(X-1,Y+22,35,1,fr[2]); p.rect(X+2,Y+24,29,5,RP.roofT[3]); p.rect(X+2,Y+24,29,1,RP.roofT[2]); [11,21].forEach(function(q){ p.rect(X+q,Y+23,2,7,fr[4]); }); p.dark(X,Y+30,33,1,0.25);
+  hsDoor(p,cx-8,b-29,16,29,RP.roofT,{lit:lit,fr:HR.stone}); hsStep(p,cx-11,b,22);
+  hsOut(p); hsGrass(p,x,x+27,b,3); hsGrass(p,x+56,x+94,b,6); pxCast(p,x,b,W,30); }};
 
 /* butcher, 4x4, door 1: half-hipped roof, one big red awning, hams in the window */
 SPX.h_butcher={w:96,h:104,ox:14,oy:96,opts:['','lit'],draw:function(p,f,o){ var lit=o==='lit',x=14,W=64,b=96,cx=x+32,r=hMix(RP.roofS,RP.roofP,0.42),i,j,g=function(d){ return d<13?0:(d-13)*1.35; };
@@ -113,10 +118,11 @@ SPX.h_wheel={w:102,h:104,ox:20,oy:96,opts:['','lit'],draw:function(p,f,o){ var l
   hsWheel(p,x-1,b-7,8,r[1]);
   hsOut(p); hsGrass(p,x+38,x+62,b,6); pxCast(p,x,b,W,34); }};
 
-/* the Red Ace club, 3x4, door 2: tall purple bell of a roof with the red heart */
-SPX.h_club={w:80,h:104,ox:14,oy:96,opts:['','lit'],draw:function(p,f,o){ var lit=o==='lit',x=14,W=48,b=96,cx=x+24,gd=RP.gold;
+/* the Red Ace club, 5x4, door centre x=40: wide purple mansard with the red heart */
+SPX.h_club={w:114,h:104,ox:16,oy:96,opts:['','lit'],draw:function(p,f,o){ var lit=o==='lit',x=16,W=80,b=96,cx=x+40,gd=RP.gold;
   hsWall(p,x,b-46,W,46,HR.cream,{kind:'brick',seed:21}); hsBase(p,x,b,W,5,RP.roofP); hsShade(p,x,b-40,W,3);
-  hsRoof(p,x-7,b-88,W+14,48,RP.roofP,{L:function(t){ return t<0.7?17-7*Math.pow(t/0.7,0.8):10*Math.pow((1-t)/0.3,1.5); },seed:51}); p.rect(x-7,b-42,W+14,2,gd[3]); p.rect(x-7,b-42,W+14,1,gd[4]);
-  hsDisc(p,cx,b-65,11,gd,lit?RP.glow[5]:'#fffaf0',function(t){ var R2=RP.red; t.art(cx-6,b-70,['.rrrr...rrrr.','rpprrr.rrrrrr','rprrrrrrrrrrr','rrrrrrrrrrrrr','rrrrrrrrrrrrd','.rrrrrrrrrrd.','..rrrrrrrrd..','...rrrrrrd...','....rrrrd....','.....rrd.....','......d......'],{r:R2[3],p:R2[5],d:R2[2]}); });
-  hsWin(p,x+7,b-34,18,22,{lit:lit,ah:8,cur:RP.red}); hsDoor(p,x+32,b-29,14,29,RP.red,{lit:lit,fr:gd}); hsStep(p,x+29,b,19);
-  hsOut(p); hsLamp(p,x-8,b+1,36,lit); hsGrass(p,x+2,x+26,b,4); pxCast(p,x,b,W,38); }};
+  hsRoof(p,x-8,b-88,W+16,48,RP.roofP,{L:function(t){ return t<0.7?20-9*Math.pow(t/0.7,0.8):11*Math.pow((1-t)/0.3,1.5); },seed:51}); p.rect(x-8,b-42,W+16,2,gd[3]); p.rect(x-8,b-42,W+16,1,gd[4]);
+  hsDisc(p,cx,b-65,13,gd,lit?RP.glow[5]:'#fffaf0',function(t){ var R2=RP.red; t.art(cx-7,b-71,['..rrr.....rrr..','.rpprr...rrrrr.','rpprrrr.rrrrrrr','rprrrrrrrrrrrrr','rrrrrrrrrrrrrrr','rrrrrrrrrrrrrrd','.rrrrrrrrrrrrd.','..rrrrrrrrrrd..','...rrrrrrrrd...','....rrrrrrd....','.....rrrrd.....','......rrd......','.......d.......'],{r:R2[3],p:R2[5],d:R2[2]}); });
+  [x+7,x+55].forEach(function(q){ hsWin(p,q,b-34,18,22,{lit:lit,ah:8,cur:RP.red}); });
+  hsDoor(p,cx-8,b-30,16,30,RP.red,{lit:lit,fr:gd}); hsStep(p,cx-11,b,22);
+  hsOut(p); hsLamp(p,x-9,b+1,36,lit); hsGrass(p,x+2,x+27,b,4); hsGrass(p,x+54,x+78,b,9); pxCast(p,x,b,W,38); }};

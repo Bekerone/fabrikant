@@ -141,8 +141,8 @@ SPX.h_home={w:124,h:114,ox:12,oy:106,opts:['','lit','R','RWF','W','F','WF'],draw
 SPX.h_fence={w:48,h:26,ox:0,oy:22,n:2,draw:function(p,f){ var r=RP.woodG; function post(x,y,h,l){ for(var j=0;j<h;j++){ var q=Math.round(l*(1-j/h)); p.rect(x+q,y+j,4,1,r[3]); p.set(x+q,y+j,r[5]); p.set(x+q+3,y+j,r[1]); if(j%5===2)p.set(x+q+1,y+j,r[2]); } p.rect(x+Math.round(l),y,4,1,r[5]); }
   function rail(x0,y0,x1,y1){ var n=Math.abs(x1-x0); for(var i=0;i<=n;i++){ var y=Math.round(y0+(y1-y0)*i/n); p.set(x0+i,y,r[5]); p.set(x0+i,y+1,r[i%9===4?2:4]); p.set(x0+i,y+2,r[1]); } }
   if(f===0){ rail(4,10,20,12); rail(4,16,15,21); rail(22,20,40,22); post(3,5,17,0); post(18,6,16,3); post(35,9,13,-3); } else { rail(3,20,20,18); rail(24,11,42,12); post(6,8,14,5); post(24,6,16,0); post(40,7,15,2); p.rect(30,20,6,3,RP.stone[3]); p.rect(30,20,5,1,RP.stone[5]); }
-  p.outline(); pxTufts(p,1,46,23,f+9,0.55); for(var i=2;i<46;i++)if(!p.has(i,23))p.set(i,23,'#26143440'); }};
+  hsOut(p); pxTufts(p,1,46,23,f+9,0.55); for(var i=2;i<46;i++)if(!p.has(i,23))p.set(i,23,'#26143440'); }};
 /* scaffolding for the repair scene */
 SPX.h_scaf={w:128,h:112,ox:16,oy:106,draw:function(p){ var r=RP.woodP,b=106,i; [4,42,80,118].forEach(function(x){ p.rect(x,8,4,98,r[3]); p.rect(x,8,1,98,r[5]); p.rect(x+3,8,1,98,r[1]); for(i=20;i<100;i+=30){ p.rect(x-1,i-1,6,1,RP.woodP[4]); p.rect(x-1,i,6,1,RP.woodP[1]); } });
-  [24,52,80].forEach(function(y,k){ p.rect(1,y,125,4,INK); p.planksH(2,y+1,123,2,r,9,k); p.rect(2,y+1,123,1,r[5]); }); p.outline(); 
+  [24,52,80].forEach(function(y,k){ p.rect(1,y,125,4,r[1]); p.rect(1,y,125,1,r[5]); p.rect(1,y+1,125,2,r[3]); for(i=9+k*7;i<120;i+=23)p.rect(i,y+1,1,2,r[2]); }); hsOut(p); 
   /* ladder */ for(i=0;i<28;i++){ var x=58+(i>>2); p.rect(x,80-i,2,1,RP.wood[4]); p.rect(x+8,80-i,2,1,RP.wood[2]); if(i%4===2)p.rect(x+2,80-i,6,1,RP.wood[5]); } }};
