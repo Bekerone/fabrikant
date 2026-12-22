@@ -105,7 +105,7 @@ function drawSheep(x,y,dir,kind,fr){ kind=kind||''; if(fr==null)fr=Math.floor(Ma
 
 /* ---- lamps ---- */
 function prV(k,x,y,a,b,c){ return [x+VL[k][0]*16,y+VL[k][1]*16,a,b,c]; }
-var PR_LAMPS=[prV('shop',216,133,0),prV('sq',224,166,0),prV('office',437,129,0),prV('cafe',151,305,0),prV('river',572,96,0),prV('sq',250,90,1),prV('sq',340,90,1),prV('past',497,388,2),[588,418,0],[232,552,0],[588,690,0]];   /* x, y feet; 0 post lamp, 1 hangs on the stall, 2 pasture gate */
+var PR_LAMPS=[prV('shop',216,133,0),prV('sq',204,172,0),prV('office',437,129,0),prV('cafe',151,305,0),prV('river',572,96,0),prV('sq',250,90,1),prV('sq',340,90,1),prV('past',497,388,2),[588,418,0],[232,552,0],[588,690,0]];   /* x, y feet; 0 post lamp, 1 hangs on the stall, 2 pasture gate */
 function prLit(){ return curHour()>=17.4; }
 var PR_GLOW=null;
 function prGlowC(){ if(PR_GLOW)return PR_GLOW; var p=new Px(97,73); [[47,'#ffb04a12'],[36,'#ffb85414'],[25,'#ffc4661c'],[14,'#ffd88428'],[6,'#fff0b838']].forEach(function(q,k){ var R0=q[0]; for(var y=0;y<73;y++)for(var x=0;x<97;x++){ var u=x-48,v=(y-36)*1.33,d=Math.sqrt(u*u+v*v)+(((x>>1)+(y>>1))&1?1.6:-0.4); if(d<=R0){ var i=(y*97+x)*4,c=pc(q[1]); p.d[i]=c[0];p.d[i+1]=Math.max(p.d[i+1],c[1]);p.d[i+2]=Math.max(p.d[i+2],c[2]);p.d[i+3]+=c[3]; } } }); return (PR_GLOW=p.canvas()); }
