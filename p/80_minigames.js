@@ -39,7 +39,7 @@ function startWeave(){ if(nightLock()){ say(T2('Уже поздно: пряст�
   MODE='mini'; setHint('Станок: жмите ← или → (A или D), как показывает стрелка. Нужно проходов челнока: '+R8+'.');
 }
 function weaveResolve(ok){
-  M.cloth.push(ok); if(ok)M.hits++; M.idx++; M.tx=ok?(M.dirn==='l'?100:220):160; M.flash=0.3; M.fc=ok?'#86b06f':'#c0583f'; M.state='wait'; M.delay=0.2;
+  sfx('loom',ok?0:0.8); M.cloth.push(ok); if(ok)M.hits++; M.idx++; M.tx=ok?(M.dirn==='l'?100:220):160; M.flash=0.3; M.fc=ok?'#86b06f':'#c0583f'; M.state='wait'; M.delay=0.2;
   setHint('Станок: удачных проходов '+M.hits+' из '+M.idx+'.');
   if(M.idx-M.hits>=Math.ceil(M.rounds/2)&&M.hits<M.rounds-1){
     var lost=Math.min(2,S.stock.yarn); S.stock.yarn-=lost; skState().streak=0; M.over=true; M.state='done'; M.endT=2.4;

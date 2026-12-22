@@ -62,7 +62,7 @@ function useTool(gx,gy){
   var sc=getScene('factory'); if(gx<0||gy<0||gx>=sc.w-2||gy>=sc.h-3)return;
   var t=S.tool;
   if(t==='select'){var c=cell(gx,gy);if(c&&c.type==='gate')c.on=!c.on; else if(c&&c.type==='dock')c.auto=(c.auto===false);}
-  else if(t==='erase')erase(gx,gy); else place(gx,gy,t);
+  else if(t==='erase')erase(gx,gy); else if(place(gx,gy,t)&&performance.now()-SND.built>140){ SND.built=performance.now(); sfx('hammer'); }
 }
 document.getElementById('savefile').addEventListener('change',function(e){ var fl=e.target.files&&e.target.files[0]; importFile(fl); e.target.value=''; });
 document.addEventListener('input',function(e){
@@ -125,15 +125,16 @@ document.addEventListener('click',function(e){
   var a=b.dataset.act, d=b.dataset;
   switch(a){
     case 'close': closeDlg(); return;
+    case 'sndvol': sndVol(+d.v); sfx('coin'); renderDlg(); return;
     case 'speed': S.speed=+d.v; break;
     case 'qty': var cur=UIQ[d.p], mx=maxQ(d.p); UIQ[d.p]=d.d==='max'?mx:Math.max(0,Math.min(mx,cur+(+d.d))); break;
     case 'buy': var n=UIQ.wool, cst=n*WP(); if(n>=1&&S.money>=cst){spend(cst,'wool');S.wool+=n;say('Куплено шерсти: '+n+'.');clampQ('wool');} break;
-    case 'sell': var sn=UIQ[d.p]; if(sn>=1&&sn<=S.stock[d.p]){var earn=sellTotal(d.p,sn), od=loanOverdue(); sellGoods(d.p,sn); var cut=0; if(od){cut=Math.min(earn*0.15,S.loan); S.loan-=cut; S.money-=cut; if(S.loan<0.01){S.loan=0;S.loanDay=-1;}} say('Продано: '+sn+' шт. за '+fmt(earn)+'.'+(cut>0?' Банк забрал '+fmt(cut)+' в счёт долга.':'')); clampQ(d.p);} break;
+    case 'sell': var sn=UIQ[d.p]; if(sn>=1&&sn<=S.stock[d.p]){var earn=sellTotal(d.p,sn), od=loanOverdue(); sellGoods(d.p,sn); sfx('coin'); var cut=0; if(od){cut=Math.min(earn*0.15,S.loan); S.loan-=cut; S.money-=cut; if(S.loan<0.01){S.loan=0;S.loanDay=-1;}} say('Продано: '+sn+' шт. за '+fmt(earn)+'.'+(cut>0?' Банк забрал '+fmt(cut)+' в счёт долга.':'')); clampQ(d.p);} break;
     case 'gsel': GSEL=d.k; break;
     case 'guide': openDlg('guide'); return;
     case 'ad': spend(adCost(),'build'); S.ad++; note('Объявление в газете. Цены на товар выросли.'); break;
     case 'bp': spend(BP[d.k].cost,'build'); S.bp[d.k]=true; note('Куплен чертёж: '+BP[d.k].name+'.'); break;
-    case 'homeup': if(homeHas(d.k)||S.money<HOMEUP[d.k].cost)break; spend(HOMEUP[d.k].cost,'build'); (S.homeUp||(S.homeUp={}))[d.k]=1; note(T2(HOMEUP[d.k].n+' теперь стоит у вас дома.',tx(HOMEUP[d.k].n)+' is now installed at home.')); renderDlg(); break;
+    case 'homeup': if(homeHas(d.k)||S.money<HOMEUP[d.k].cost)break; spend(HOMEUP[d.k].cost,'build'); sfx('hammer'); (S.homeUp||(S.homeUp={}))[d.k]=1; note(T2(HOMEUP[d.k].n+' теперь стоит у вас дома.',tx(HOMEUP[d.k].n)+' is now installed at home.')); renderDlg(); break;
     case 'upg2': if(d.k==='spin'){spend(UPS2[S.upS2],'build');S.upS2++;note('Прялки стали эффективнее: уровень '+S.upS2+'.');}else{spend(UPL2[S.upL2],'build');S.upL2++;note('Ткацкие станки стали эффективнее: уровень '+S.upL2+'.');} break;
     case 'upg': if(d.k==='spin'){spend(UPS[S.upS],'build');S.upS++;note('Прялки усовершенствованы: уровень '+S.upS+'.');}else{spend(UPL[S.upL],'build');S.upL++;note('Ткацкие станки улучшены: уровень '+S.upL+'.');} break;
     case 'news': openDlg('news'); return;

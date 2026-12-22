@@ -10,7 +10,7 @@ function casRound(){ S.dayT=Math.min(DAY,S.dayT+CASK.round); }
 function casEnter(){
   if(S.dayT>=DAY){ say(T2('Клуб закрыт: уже полночь. Пора спать.','The club is closed: it is midnight. Time for bed.')); return; }
   if(!casOpen()){ say(T2('Клуб «Червонный туз» открывается в 18:00.','The Red Ace club opens at 18:00.')); return; }
-  FADE={t:0,w:{to:'casino',sx:5*T+8,sy:7*T+6,d:1},done:false};
+  sfx('bell',1); FADE={t:0,w:{to:'casino',sx:5*T+8,sy:7*T+6,d:1},done:false};
 }
 function casStart(g){ if(!casOpen()){ say(T2('Клуб закрывается: уже полночь.','The club is closing: it is midnight.')); return; }
   var b=CAS&&CAS.bet?Math.min(CAS.bet,casMax()):Math.min(5,casMax()); CAS={g:g,bet:b,ph:'bet',msg:'',t:0,pick:(CAS&&CAS.g===g?CAS.pick:null)}; openDlg('cas'); }
@@ -33,12 +33,12 @@ function bjEnd(){ var c=CAS, pv=hVal(c.p), bj=pv===21&&c.p.length===2, win=0;
   else if(pv===dv){ win=c.stake; c.msg=T2('Ничья ('+pv+'). Ставка возвращается.','A push ('+pv+'). Your stake comes back.'); }
   else { win=0; c.msg=T2(pv+' против '+dv+'. Ставка проиграна.',pv+' against '+dv+'. You lose.'); }
   S.money+=win; casFix(win-c.stake); c.ph='done'; casRound(); }
-function casFix(net){ var cs=casS(); cs.n++; cs.net+=net; if(net>cs.best)cs.best=net; if(net<cs.worst)cs.worst=net;
+function casFix(net){ if(net>0)sfx('coin'); var cs=casS(); cs.n++; cs.net+=net; if(net>cs.best)cs.best=net; if(net<cs.worst)cs.worst=net;
   if(net>0)S.ds.casW=(S.ds.casW||0)+net; else if(net<0)S.ds.exp.cas=(S.ds.exp.cas||0)-net;
   if(net>=100)note('★ '+T2('Клуб «Червонный туз»: вы выиграли '+fmt(net)+'!','The Red Ace club: you won '+fmt(net)+'!'));
   else if(net<=-100)note(T2('Клуб «Червонный туз»: проиграно '+fmt(-net)+'.','The Red Ace club: you lost '+fmt(-net)+'.')); }
 /* ----- dice: higher total wins ----- */
-function diceRoll(){ var c=CAS; if(!casBetOK(c.bet))return; S.money-=c.bet; c.stake=c.bet; c.ph='roll'; c.t=0;
+function diceRoll(){ var c=CAS; if(!casBetOK(c.bet))return; S.money-=c.bet; c.stake=c.bet; c.ph='roll'; c.t=0; sfx('dice');
   c.pd=[1+Math.floor(Math.random()*6),1+Math.floor(Math.random()*6)]; c.dd=[1+Math.floor(Math.random()*6),1+Math.floor(Math.random()*6)]; }
 function diceEnd(){ var c=CAS, p=c.pd[0]+c.pd[1], d=c.dd[0]+c.dd[1], win=0;
   if(p>d){ win=c.stake*2; c.msg=T2('У вас '+p+', у дилера '+d+'. Вы выиграли!','You rolled '+p+', the dealer '+d+'. You win!'); }

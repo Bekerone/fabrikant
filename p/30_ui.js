@@ -156,7 +156,7 @@ function renderDlg(){ var d=document.getElementById('dlg'); if(!DLG||!DBUILD[DLG
 function fabCount(){ return S.workers.filter(function(w){return !w.home;}).length; }
 function fabCap(){ return 8+4*(S.land||0)+(S.riv&&S.riv.bought?8:0); }
 function nightLock(){ return S.dayT>=DAY*16/18; }
-function openDlg(n){ DLG=n; MODE='dlg'; renderDlg(); }
+function openDlg(n){ if(DLG!==n&&(n==='shop'||n==='cafe'||n==='office'))sfx('bell',1); DLG=n; MODE='dlg'; renderDlg(); }
 function closeDlg(){ if(DLG==='cas'&&CAS){ if(CAS.ph==='roll')diceEnd(); else if(CAS.ph==='play')bjEnd(); else if(CAS.ph==='run'){ var gq=0; while(CAS.ph==='run'&&gq++<5000)raceTick(0.05); } } if(DLG==='intro'){S.seenIntro=true;save();} DLG=''; MODE='walk'; M=null; document.getElementById('dlg').hidden=true; renderTools(); }
 function renderTools(){
   var el=document.getElementById('tools'); el.hidden=P.sc!=='factory'; if(P.sc!=='factory')return;

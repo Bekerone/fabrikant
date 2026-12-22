@@ -51,7 +51,7 @@ function repHint(){ var r=REP[M.k]; setHint('Ремонт: гвоздей заб
 function repairPress(){
   var r=REP[M.k], hit=Math.abs(M.m-M.zc)<=M.zw/2;
   if(S.mat.nails<1)return;
-  S.mat.nails--; spendEn(REPEN[M.k]); M.beat++; M.flash=0.3; M.fc=hit?'#86b06f':'#c0583f';
+  sfx('hammer'); S.mat.nails--; spendEn(REPEN[M.k]); M.beat++; M.flash=0.3; M.fc=hit?'#86b06f':'#c0583f';
   if(hit)S.prog[M.k]=(S.prog[M.k]||0)+1;
   M.spd=Math.min(1.7,M.spd+0.05); M.zw=Math.max(0.14,M.zw-0.01); spinZone();
   if((S.prog[M.k]||0)>=r.hits){

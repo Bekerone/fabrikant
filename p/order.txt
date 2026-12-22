@@ -36,6 +36,7 @@
 75_casino
 80_minigames
 81_input
+82_sounds
 gfx/px
 gfx/10_nature
 gfx/12_props

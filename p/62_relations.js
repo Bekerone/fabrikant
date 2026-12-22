@@ -197,7 +197,7 @@ function startShear(){
   spinZone(); MODE='mini'; setHint('Стрижка: жмите E, пробел или касание, когда ползунок в зелёной зоне. Овец: '+SHEEPN+'.');
 }
 function shearPress(){
-  var hit=Math.abs(M.m-M.zc)<=M.zw/2, w=hit?(M.own?SHEEPWOOL:shearGood()):1; M.res.push(hit); if(hit)M.hits++; M.wool+=w;
+  sfx('shears'); var hit=Math.abs(M.m-M.zc)<=M.zw/2, w=hit?(M.own?SHEEPWOOL:shearGood()):1; M.res.push(hit); if(hit)M.hits++; M.wool+=w;
   M.beat++; M.flash=0.3; M.fc=hit?'#86b06f':'#c0583f'; M.spd+=0.12; M.zw=Math.max(0.1,M.zw-0.02); spinZone();
   setHint('Стрижка: овец '+M.beat+' из '+M.rounds+', шерсти '+M.wool+'.');
   if(M.beat>=M.rounds&&M.own){ S.wool+=M.wool; S.yShear=S.day; M.over=true; M.endT=2.4; setHint(T2('Готово: +'+M.wool+' шерсти. Нажмите, чтобы продолжить.','Done: +'+M.wool+' wool. Press to continue.')); note(T2('Овцы острижены: +'+M.wool+' шерсти.','Sheep sheared: +'+M.wool+' wool.')); save(); return; }
