@@ -126,8 +126,6 @@ document.addEventListener('click',function(e){
   switch(a){
     case 'close': closeDlg(); return;
     case 'draft': drAct(d); return;
-    case 'musvol': musVol(+d.v); renderDlg(); return;
-    case 'sndvol': sndVol(+d.v); sfx('coin'); renderDlg(); return;
     case 'speed': S.speed=+d.v; break;
     case 'qty': var cur=UIQ[d.p], mx=maxQ(d.p); UIQ[d.p]=d.d==='max'?mx:Math.max(0,Math.min(mx,cur+(+d.d))); break;
     case 'buy': var n=UIQ.wool, cst=n*WP(); if(n>=1&&S.money>=cst){spend(cst,'wool');S.wool+=n;say('Куплено шерсти: '+n+'.');clampQ('wool');} break;
