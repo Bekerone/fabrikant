@@ -125,6 +125,7 @@ document.addEventListener('click',function(e){
   var a=b.dataset.act, d=b.dataset;
   switch(a){
     case 'close': closeDlg(); return;
+    case 'musvol': musVol(+d.v); renderDlg(); return;
     case 'sndvol': sndVol(+d.v); sfx('coin'); renderDlg(); return;
     case 'speed': S.speed=+d.v; break;
     case 'qty': var cur=UIQ[d.p], mx=maxQ(d.p); UIQ[d.p]=d.d==='max'?mx:Math.max(0,Math.min(mx,cur+(+d.d))); break;

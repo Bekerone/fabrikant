@@ -5,6 +5,8 @@ src=open('tools/sound_make.py').read()
 # свои звуки: берём функции синтеза из генератора страницы прослушивания, в том же порядке случайных чисел
 g={}; exec(src.split('# --- library (CC0)')[0],g)
 np=g['np']; SR=g['SR']
+# музыка: сразу после звуков, чтобы случайные числа совпали со страницей прослушивания
+exec('# --- music (own)'+src.split('# --- music (own)')[1].split('def level')[0],g)
 def load(n):
     raw=subprocess.run(['ffmpeg','-v','error','-i','tools/sfx_src/'+n+'.flac','-f','f32le','-ac','1','-ar',str(SR),'-'],capture_output=True,check=True).stdout
     x=np.frombuffer(raw,np.float32).astype(float); return x[np.argmax(np.abs(x)>.004):]
@@ -13,8 +15,8 @@ def level(x,target,fade=True):
     y=x*min(target/(np.sqrt(np.mean(act**2))+1e-9),.85/a.max())
     if fade: n=min(len(y),int(.012*SR)); y[-n:]*=np.linspace(1,0,n)
     return y
-def enc(x):
-    r=subprocess.run(['ffmpeg','-v','error','-f','f32le','-ac','1','-ar',str(SR),'-i','-','-c:a','libmp3lame','-b:a','64k','-f','mp3','-'],input=x.astype(np.float32).tobytes(),capture_output=True,check=True).stdout
+def enc(x,br='64k'):
+    r=subprocess.run(['ffmpeg','-v','error','-f','f32le','-ac','1','-ar',str(SR),'-i','-','-c:a','libmp3lame','-b:a',br,'-f','mp3','-'],input=x.astype(np.float32).tobytes(),capture_output=True,check=True).stdout
     return base64.b64encode(r).decode()
 # станок В: один удар из серии (на один проход челнока)
 stroke=g['loom'][2][:int(.40*SR)]
@@ -26,6 +28,7 @@ loop=g['mix']([(0,1,h)]+[(i/3.2,.25,g['tick'](700)) for i in range(6)],d)
 S={'hammer':(g['hammer'][1],.11),'coin':(load('money-register'),.11),'btn':(load('click-button-soft'),.09),'shears':(load('props-scissors'),.11),
    'dice':(g['dice'][1],.11),'loom':(stroke,.09),'spin':(loop,.06),'bell':(load('props-shop-bell'),.09)}
 data={k:enc(level(v,a,k!='spin')) for k,(v,a) in S.items()}
+mus=[enc(level(x,.09),'80k') for n,x in g['music']]
 tpl=open('tools/sounds_tpl.js').read()
-open('p/82_sounds.js','w').write(tpl.replace('/*DATA*/{}',json.dumps(data)))
-print({k:len(v)//1024 for k,v in data.items()},'KB')
+open('p/82_sounds.js','w').write(tpl.replace('/*DATA*/{}',json.dumps(data)).replace('/*MUSIC*/[]',json.dumps(mus)))
+print({k:len(v)//1024 for k,v in data.items()},'музыка',[len(v)//1024 for v in mus],'KB')
