@@ -29,7 +29,7 @@ function setLang(l){
   LANG=l==='en'?'en':'ru'; try{localStorage.setItem('fabrikant-lang',LANG);}catch(e){}
   applyStatic();
 }
-var T=16, FT=24, VW=320, VH=192, DAY=1080, TSC=3, DK=DAY/45, STEP=0.1, SAVE_KEY='fabrikant1800-v3';
+var T=16, FT=24, VW=320, VH=192, DAY=1080, TSC=3, DK=DAY/45, STEP=0.1, SAVE_KEY='fabrikant1800-draft-125';
 var DX=[0,1,0,-1], DY=[-1,0,1,0], ARROW=['↑','→','↓','←'];
 var FN=['Томас','Уильям','Джон','Эдмунд','Генри','Сара','Мэри','Элиза','Джейн','Анна','Джозеф','Чарльз'];
 var FS=['Бэнкс','Купер','Хартли','Фостер','Тейлор','Блэк','Милн','Хоуп','Райт','Эшворт'];

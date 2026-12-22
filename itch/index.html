@@ -988,7 +988,7 @@ function setLang(l){
   LANG=l==='en'?'en':'ru'; try{localStorage.setItem('fabrikant-lang',LANG);}catch(e){}
   applyStatic();
 }
-var T=16, FT=24, VW=320, VH=192, DAY=1080, TSC=3, DK=DAY/45, STEP=0.1, SAVE_KEY='fabrikant1800-v3';
+var T=16, FT=24, VW=320, VH=192, DAY=1080, TSC=3, DK=DAY/45, STEP=0.1, SAVE_KEY='fabrikant1800-draft-125';
 var DX=[0,1,0,-1], DY=[-1,0,1,0], ARROW=['↑','→','↓','←'];
 var FN=['Томас','Уильям','Джон','Эдмунд','Генри','Сара','Мэри','Элиза','Джейн','Анна','Джозеф','Чарльз'];
 var FS=['Бэнкс','Купер','Хартли','Фостер','Тейлор','Блэк','Милн','Хоуп','Райт','Эшворт'];
@@ -5047,7 +5047,7 @@ document.addEventListener('pointerdown',sndInit,true); document.addEventListener
 document.addEventListener('visibilitychange',function(){ if(!SND.ctx)return; if(document.hidden)SND.ctx.suspend(); else SND.ctx.resume(); });
 /* soft click for every button that did not make a sound of its own */
 document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('button'); if(!b||b.disabled)return; var n=SND.last; setTimeout(function(){ if(SND.last===n)sfx('btn'); },0); },true);
-var DRTAG='база';
+var DRTAG='1+2+5';
 /* ===== ЧЕРНОВИК: общий каркас новых механик и правило победы ===== */
 var DRM=[];
 var DRWIN={cities:3,own:0.2,days:7};
@@ -5111,38 +5111,6 @@ DRM.push({name:'fight',
     return {t:t,x:T2('Он скупает шерсть у ваших поставщиков: она подорожает почти в полтора раза.','He buys up wool from your suppliers: it will cost almost half as much again.')+g,o:[[T2('Заключить свой договор с фермерами','Sign your own deal with the farmers'),cost,function(){ w.paid=1; }],[T2('Терпеть дорогую шерсть','Bear the dear wool'),0,null]]};
   },
   card:function(c){ var w=fiWar(); if(!w||w.c!==c)return ''; return '<p class="bad" style="margin:2px 0 6px">'+T2('Торговая война: день ','Trade war: day ')+w.days+T2(' из ',' of ')+FIGHTK.days+T2(', с перевесом ',', ahead on ')+w.wins+T2(' из ',' of ')+FIGHTK.wins+'.</p>'; }
-});
-/* ЧЕРНОВИК 3: выкупленную мануфактуру надо поднимать */
-var MILLK={idle:50, steps:[
-  {money:6000, cloth:0, inv:null, n:['Починить здание','Repair the building']},
-  {money:10000, cloth:120, inv:'frame', n:['Поставить водяные рамы и завезти ткань на пуск','Fit water frames and bring cloth to start up']},
-  {money:4000, cloth:0, inv:'mule', n:['Поставить мюль-машины и нанять управляющего','Fit mules and hire a manager']}]};
-function miS(){ var d=drS(); return d.mi||(d.mi={}); }
-function miLv(c){ return miS()[c]||0; }
-function miWhy(c){ var s=MILLK.steps[miLv(c)]; if(!s)return 'x'; if(s.inv&&!invHas(s.inv))return T2('сначала изобретение: ','invention first: ')+L2(invDef(s.inv).n); if(S.stock.cloth<s.cloth)return T2('нужно ткани на фабрике: '+s.cloth+' (поставьте склад)','cloth needed at the mill: '+s.cloth+' (build a warehouse)'); if(S.money<s.money)return T2('не хватает денег','not enough money'); return ''; }
-function invDef(id){ return INV.filter(function(v){ return v.id===id; })[0]; }
-DRM.push({name:'mill',
-  millK:function(c){ return miLv(c)/3; },
-  mill:function(c){ var lv=miLv(c), s=MILLK.steps[lv], h='<p class="'+(lv<3?'bad':'good')+'" style="margin:2px 0">'+T2('Мануфактура поднята: ','Mill restored: ')+lv+T2(' из 3. ',' of 3. ')+(lv?'':T2('Пока она стоит и ест '+fmt(MILLK.idle)+' в день.','For now it stands idle and costs '+fmt(MILLK.idle)+' a day.'))+'</p>';
-    if(s){ var why=miWhy(c); h+='<button class="btn"'+(why?' disabled':'')+' data-act="draft" data-k="mill" data-m="mill" data-c="'+c+'">'+L2(s.n)+' · '+fmt(s.money)+(s.cloth?' + '+s.cloth+' '+T2('ткани','cloth'):'')+'</button>'+(why?'<small class="dim"> '+why+'</small>':''); } return h; },
-  act:function(d){ var c=d.c; if(!mkS().bought[c]||miWhy(c))return; var s=MILLK.steps[miLv(c)]; spend(s.money,'build'); S.stock.cloth-=s.cloth; fineClamp(); miS()[c]=miLv(c)+1; },
-  day:function(){ Object.keys(mkS().bought).forEach(function(c){ if(mkS().bought[c]&&!miLv(c)){ S.money-=MILLK.idle; } }); }
-});
-/* ЧЕРНОВИК 4: большой фабрике не хватает шерсти с рынка */
-var WOOLK={market:1500, per:1500, farms:[
-  {cost:1000, ag:null, n:['ферма Брауна','Brown’s farm']},
-  {cost:4000, ag:null, n:['стада сэра Эшворта','Sir Ashworth’s flocks']},
-  {cost:9000, ag:'man', n:['йоркширские овцеводы','the Yorkshire breeders']},
-  {cost:15000, ag:'liv', n:['ирландская шерсть через Ливерпуль','Irish wool through Liverpool']}]};
-function woS(){ var d=drS(); return d.wo||(d.wo={n:0,used:0,next:0}); }
-function woLimit(){ return WOOLK.market+WOOLK.per*woS().n; }
-function woNextOk(){ var f=WOOLK.farms[woS().n]; return !!f&&(!f.ag||!!mkS().ag[f.ag]); }
-DRM.push({name:'wool',
-  woolUsed:function(){ woS().used++; return 0; },
-  woolStop:function(){ var w=woS(); if(w.used<woLimit())return ''; if(woNextOk()&&S.day>=w.next){ w.next=S.day+5; drAsk({m:'wool',id:'farm'+w.n}); } if(!w.told||w.told<S.day){ w.told=S.day+1; note(T2('Шерсть на рынке кончилась: сегодня больше не купить.','The wool market is sold out for today.')); } return 'stop'; },
-  day:function(){ woS().used=0; },
-  popup:function(){ var w=woS(), f=WOOLK.farms[w.n]; if(!f)return null; return {t:T2('Фабрике мало шерсти','The mill needs more wool'),x:T2('Рынок даёт вам не больше '+woLimit()+' шерсти в день, и станки стоят. Можно договориться напрямую: '+L2(f.n)+' даст ещё '+WOOLK.per+' в день.','The market sells you no more than '+woLimit()+' wool a day and the machines stand idle. You can deal directly: '+L2(f.n)+' will add '+WOOLK.per+' a day.'),o:[[T2('Заключить договор','Sign the deal'),f.cost,function(){ woS().n++; }],[T2('Пока обойдусь','Not now'),0,null]]}; },
-  head:function(){ var f=WOOLK.farms[woS().n]; return '<p class="dim" style="margin:4px 0">'+T2('Шерсть для фабрики: сегодня взято ','Mill wool: taken today ')+Math.round(woS().used)+T2(' из ',' of ')+woLimit()+(f?' · '+T2('следующий договор: ','next deal: ')+L2(f.n)+' ('+fmt(f.cost)+(f.ag&&!mkS().ag[f.ag]?', '+T2('нужен агент: ','agent needed: ')+mkName(f.ag):'')+')':'')+'</p>'; }
 });
 /* ЧЕРНОВИК 5: кризисы по главам */
 var CRISK={war:{days:20,cost:1500}, ludd:{cost:2500}, fire:{cost:3000}, crash:{days:14,cost:4000}};
