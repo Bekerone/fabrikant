@@ -180,18 +180,23 @@ function hvArm(p,w,e,r,who){ var dx=e[0]-w[0],dy=e[1]-w[1],L=Math.sqrt(dx*dx+dy*
 function hvStrap(p,w,e,r){ var dx=e[0]-w[0],dy=e[1]-w[1],L=Math.sqrt(dx*dx+dy*dy),ux=dx/L,uy=dy/L,nx=-uy,ny=ux,R0=r+1.6; hvPart(p,{q:[[[w[0]+nx*R0,w[1]+ny*R0],[w[0]+ux*7+nx*R0,w[1]+uy*7+ny*R0],[w[0]+ux*7-nx*R0,w[1]+uy*7-ny*R0],[w[0]-nx*R0,w[1]-ny*R0]]]},HVB,{sh:2,hl:1}); var x=Math.round(w[0]+ux*3.5)-2,y=Math.round(w[1]+uy*3.5)-2; p.rect(x,y,5,5,RP.brass[1]); p.rect(x,y,4,4,RP.brass[4]); p.set(x,y,RP.brass[5]); p.rect(x+1,y+1,2,2,HVB[1]); }
 /* a finger: bare chain with the leather over its first joints. n = how far (in segments) the glove reaches */
 function hvFinger(p,c,n,who,join){ var gl=HVW[who].glove; hvPart(p,{c:[c]},HVS,{sh:2,hl:1,join:gl?null:join}); if(!gl)return; var k=Math.floor(n),t=n-k,q=c.slice(0,k+1).map(function(a){ return [a[0],a[1],a[2]+0.7]; }); if(t>0)q.push([c[k][0]+(c[k+1][0]-c[k][0])*t,c[k][1]+(c[k+1][1]-c[k][1])*t,c[k][2]+0.7]); hvPart(p,{c:[q]},HVG,{sh:2,hl:1,join:join}); }
-function hvT(o){ var ca=Math.cos(o.a||0),sa=Math.sin(o.a||0),f=o.f||1; return function(u,v,r){ var U=u*f; return [o.x+U*ca-v*sa,o.y+U*sa+v*ca,r]; }; }
-/* closed hand round a handle. o={x,y centre of the grip, a angle of the handle, f=-1 mirrored, g half thickness of the handle, e end of the arm, who, tl thumb length}; the thumb points along +u.
-   stage 0 = arm and palm (behind the tool), 1 = fingers and thumb (in front of it) */
-function hvGrip(p,stage,o){ var T1=hvT(o),g=o.g,who=o.who||'p',B=HVW[who].glove?HVG:HVS,d=8-g;
-  if(!stage){ var w=T1(-15,25-d*0.3); hvArm(p,w,o.e,7.4,who); hvPart(p,{q:[[T1(-14,-g),T1(-8,-g-4.6),T1(12,-g-4.6),T1(17,-g),T1(19,1),T1(18,12-d*0.3),T1(10,22-d*0.3),T1(-3,28-d*0.3),T1(-13,31-d*0.3),T1(-22,22-d*0.3),T1(-18,11),T1(-16,2)]]},B,{sh:3,hl:1}); if(HVW[who].glove)hvStrap(p,w,o.e,7.6); return; }
-  var tip=g>6?[4,7,8,6]:[4,6,7,5.4]; [[-11,0,3],[-4,2,3.4],[3.4,2.6,3.5],[11,1.4,3.4]].forEach(function(q,i){ var s0=-(g+1)-q[1],e=tip[i],c=[T1(q[0],s0,q[2]),T1(q[0]+0.8,s0+(e-s0)*0.46,q[2]+0.2),T1(q[0]-1.4,e,q[2]-0.4)]; hvFinger(p,c,1,who); var n=c[2]; p.rect(Math.round(n[0])-1,Math.round(n[1])-1,3,3,HVS[3]); p.set(Math.round(n[0])+1,Math.round(n[1])+1,HVS[2]); });
-  var k=o.tl||1,c=[T1(1,21-d*0.4,5.8),T1(1+13*k,16-d*0.6,4.6),T1(1+21*k,11-d*0.75,3.8),T1(1+28*k,7.4-d*0.8,3)]; hvFinger(p,c,1.25,who,[T1(1,18-d*0.4,9)]); var t=c[3]; p.rect(Math.round(t[0])-1,Math.round(t[1])-2,3,2,HVS[3]); }
-/* open hand seen from the back, fingers forward along +u, thumb on the -v side. b = how much the fingers bend */
-function hvFlat(p,o){ var T1=hvT(o),who=o.who||'p',gl=HVW[who].glove,b=o.b||0,w=T1(-18,5);
-  hvFinger(p,[T1(-8,-7,5),T1(0,-16,4.4),T1(8,-20,3.7),T1(14,-20.5,3)],1.3,who); hvArm(p,w,o.e,7.6,who);
-  [[9.6,16,3.1],[3.6,21,3.5],[-2.8,23,3.6],[-9,20,3.5]].forEach(function(q){ var L=q[1],v=q[0],bb=b*(1+(v+9)*0.02); hvFinger(p,[T1(6,v,q[2]+0.3),T1(6+L*0.5,v-0.6+bb*0.4,q[2]),T1(6+L*0.8,v+bb*1.5,q[2]-0.3),T1(6+L,v+bb*3.2+0.8,q[2]-0.8)],1.25,who); });
-  hvPart(p,{q:[[T1(-23,-4),T1(-12,-11.5),T1(3,-13),T1(8,-10),T1(9,9),T1(5,13.6),T1(-9,14),T1(-20,13)]]},gl?HVG:HVS,{sh:3,hl:1,join:[T1(8,-9,3.6),T1(8,-3,3.6),T1(8,3.6,3.6),T1(8,9.4,3.2)]});
+function hvT(o){ var ca=Math.cos(o.a||0),sa=Math.sin(o.a||0),f=o.f||1,m=o.m||1; return function(u,v,r){ var U=u*f,V=v*m; return [o.x+U*ca-V*sa,o.y+U*sa+V*ca,r]; }; }
+function hvTip(p,n){ p.rect(Math.round(n[0])-1,Math.round(n[1])-1,3,3,HVS[3]); p.set(Math.round(n[0])+1,Math.round(n[1])+1,HVS[2]); }
+/* WHICH HAND: own right palm seen with the fingers up has the thumb on the right, the back of the right hand has it on the left; the left hand is the opposite.
+   Closed hand seen from the palm side. The handle runs along u, +u is the thumb/index end; four fingers come from +v, cross in front of the handle, their tips rest on the palm at -v.
+   f=-1 (head of the tool to the left) = RIGHT hand; a=-90 deg, f=1 (thumb end up) = LEFT hand.
+   o={x,y centre of the grip, a, f, g half thickness of the handle, e end of the arm, fist: the forearm is square to the handle (else it almost continues it)}. stage 0 = arm and palm, 1 = fingers and thumb */
+function hvGrip(p,stage,o){ var T1=hvT(o),g=o.g,F=o.fist;
+  if(!stage){ var w=F?T1(-1,-24):T1(-27,-4); hvArm(p,w,o.e,7.4,'p');
+    hvPart(p,{q:[F?[T1(-15,-7),T1(-13,-20),T1(-8,-26),T1(6,-26),T1(13,-19),T1(15,-8),T1(14,g+5),T1(-13,g+6)]:[T1(-29,-12),T1(-17,-g-9),T1(-4,-g-8),T1(12,-g-4),T1(16,0),T1(14,g+5),T1(-11,g+7),T1(-21,g+3),T1(-29,4)]]},HVG,{sh:3,hl:1}); hvStrap(p,w,o.e,7.6); return; }
+  [[-11,5,0.4,3],[-4,6.6,1.6,3.4],[3.4,7,2,3.5],[11,5.6,1,3.4]].forEach(function(q){ var b=g+q[1],t=-g-q[2],c=[T1(q[0]+1,b,q[3]),T1(q[0]+0.6,b+(t-b)*0.5,q[3]+0.2),T1(q[0]-(F?0.6:2.2),t,q[3]-0.4)]; hvFinger(p,c,1,'p'); hvTip(p,c[2]); });
+  var c=F?[T1(3,-19,5.8),T1(13,-13,4.8),T1(17,-3,4),T1(14,6,3.2)]:[T1(-16,-g-4,6),T1(-4,-g-7.4,5),T1(9,-g-6.4,4),T1(19,-g-3.4,3.1)]; hvFinger(p,c,1.35,'p',[F?T1(1,-19,8):T1(-19,-g-1,8)]); hvTip(p,c[3]); }
+/* Open hand seen from the back, fingers forward along +u, thumb on the -v side (m=1) or on the +v side (m=-1). Fingers to the right: m=1 is a RIGHT hand, m=-1 a LEFT one; turning by a keeps the hand.
+   b = bend of the fingers, th = own thumb chain, n = finger length factor */
+function hvFlat(p,o){ var T1=hvT(o),who=o.who||'p',gl=HVW[who].glove,b=o.b||0,n=o.n||1,w=T1(-18,3);
+  hvFinger(p,(o.th||[[-8,-7,5],[0,-15,4.4],[8,-20,3.7],[14,-22,3]]).map(function(q){ return T1(q[0],q[1],q[2]); }),1.3,who); hvArm(p,w,o.e,7.6,who);
+  [[9.6,16,3.1],[3.6,21,3.5],[-2.8,23,3.6],[-9,20,3.5]].forEach(function(q){ var L=q[1]*n,v=q[0],bb=b*(1+(v+9)*0.02),c=[T1(6,v,q[2]+0.3),T1(6+L*0.5,v-0.4+bb*0.4,q[2]),T1(6+L*0.8,v+bb*1.5,q[2]-0.3),T1(6+L,v+bb*3.2+0.4,q[2]-0.8)]; hvFinger(p,c,1.25,who); });
+  hvPart(p,{q:[[T1(-23,-6),T1(-12,-11.5),T1(3,-13),T1(8,-10),T1(9,9),T1(5,13.6),T1(-9,14),T1(-21,11)]]},gl?HVG:HVS,{sh:3,hl:1,join:[T1(8,-9,3.6),T1(8,-3,3.6),T1(8,3.6,3.6),T1(8,9.4,3.2)]});
   [-9,-2.8,3.6].forEach(function(v){ var a=T1(3,v+3),c=T1(7,v+3.2); p.line(Math.round(a[0]),Math.round(a[1]),Math.round(c[0]),Math.round(c[1]),(gl?HVG:HVS)[1]); }); if(gl){ hvStrap(p,w,o.e,7.6); [-10,-5,0].forEach(function(u){ var a=T1(u,-1); p.set(Math.round(a[0]),Math.round(a[1]),HVG[3]); }); } }
 /* pinch: the tips of thumb and index close on the thread at the anchor, the other fingers are relaxed behind; forearm goes down to the right */
 SPX.mg_hand={w:92,h:128,ox:11,oy:47,draw:function(p){
@@ -335,24 +340,24 @@ SPX.mg_shead={w:44,h:52,ox:14,oy:22,n:3,opts:['full','shorn'],draw:function(p,f,
   /* face */ p.rect(33,33,2,1,'#c88a88'); p.rect(29,35,2,1,'#c88a88'); p.line(29,37,34,36,r[0]);
   if(f===1){ p.rect(20,20,5,1,r[0]); p.rect(20,21,5,1,r[4]); p.rect(29,19,3,1,r[0]); } else { p.ell(22,20,3,3,INK); p.ell(22,20,2,2,RP.gold[4]); p.rect(21,20,3,1,INK); p.rect(22,20,1,2,INK); p.rect(20,18,2,1,'#fffbe8'); p.set(21,19,'#fffbe8'); p.ell(30.5,18.5,1.4,2,INK); p.set(30,18,'#fffbe8'); p.set(31,19,RP.gold[3]); }
   mgLay(p,function(q){ mgFleece(q,o==='full'?[[20,7,11,7],[12,10,6,6],[26,8,6,5]]:[[20,7,8,5]],o==='full'?RP.wool:w,5,5); }); }};
-/* spring shears pointing right in a closed hand; the forearm comes from the lower left. anchor = tip of the blades */
-SPX.mg_shears={w:220,h:134,ox:216,oy:34,n:3,draw:function(p,f){ var a=[7,4,1][f],H={x:142,y:34,g:8,e:[24,134]}; hvGrip(p,0,H);
-  mgLay(p,function(q){ /* blades */ [-1,1].forEach(function(s){ mgPoly(q,[[176,34+s*(3+a*0.4)-1],[176,34+s*(9+a*0.5)-1],[190,34+s*(6+a*0.9)],[216,34+s*a],[214,34+s*a-s],[190,34+s*(a*0.6)]],function(x,y){ var d=(y-34)*s; return RP.iron[d>5+a*0.6?5:s<0?4:3]; }); q.line(180,34+s*(a*0.5+1),214,34+s*a-(s>0?1:0),RP.iron[5]); }); });
-  mgLay(p,function(q){ [-1,1].forEach(function(s){ mgRod(q,178,34+s*(6+a*0.4),124,34+s*(5+a*0.25),2.2,RP.iron,{grain:0}); }); q.ring(118,34,8+a*0.3,function(x,y,u,v){ return x>123?null:RP.iron[v<-0.3?5:v<0.4?3:1]; },4); });
+/* spring shears pointing left, held by the RIGHT hand from the lower right: palm side to us, thumb on top along the upper handle. anchor = tip of the blades */
+SPX.mg_shears={w:240,h:120,ox:4,oy:34,n:3,draw:function(p,f){ var a=[7,4,1][f],H={x:82,y:34,f:-1,g:8,e:[250,112]}; hvGrip(p,0,H);
+  mgLay(p,function(q){ [-1,1].forEach(function(s){ mgPoly(q,[[44,34+s*(3+a*0.4)-1],[44,34+s*(9+a*0.5)-1],[30,34+s*(6+a*0.9)],[4,34+s*a],[6,34+s*a-s],[30,34+s*(a*0.6)]],function(x,y){ var d=(y-34)*s; return RP.iron[d>5+a*0.6?5:s<0?4:3]; }); q.line(40,34+s*(a*0.5+1),6,34+s*a-(s>0?1:0),RP.iron[5]); }); });
+  mgLay(p,function(q){ [-1,1].forEach(function(s){ mgRod(q,42,34+s*(6+a*0.4),97,34+s*(5+a*0.25),2.2,RP.iron,{grain:0}); }); q.ring(101,34,8+a*0.3,function(x,y,u,v){ return x<97?null:RP.iron[v<-0.3?5:v<0.4?3:1]; },4); });
   hvGrip(p,1,H); }};
 SPX.mg_lamb={w:30,h:24,ox:15,oy:22,n:2,opts:['','s'],draw:function(p,f,o){ var w=o==='s'?RPSH:RP.wool; mgLay(p,function(q){ [7,11,18,21].forEach(function(x,i){ q.rect(x,15,2,7-(i%2),'#43323e'); }); if(o==='s')mgRod(q,8,12,20,12,5,RPSH,{round:1,grain:0}); else mgFleece(q,[[14,11,10,7],[8,11,5,5]],w,6+f,4); }); mgLay(p,function(q){ mgRod(q,22,8+f*2,26,12+f*2,2.8,['#241a2a','#3a2c3a','#544250','#705a64','#8e7678','#b09890'],{round:1,grain:0}); q.rect(18,8+f*2,3,2,'#3a2c3a'); q.set(24,8+f*2,'#fffbe8'); mgBall(q,21,6+f*2,2.4,1.8,w); }); }};
 SPX.mg_tuft={w:14,h:11,ox:7,oy:6,n:3,draw:function(p,f){ mgLay(p,function(q){ mgFleece(q,[[7,5,4.5-f*0.8,3.4-f*0.5]],RP.wool,3+f*4,3); }); }};
-function drawShear(){ var i,t=M.t,last=M.res.length?M.res[M.res.length-1]:null,fl=M.flash>0,show=fl||M.over,ok=last===true,st=show?(ok?'shorn':'rag'):'full',cx=150,gy=125;
+function drawShear(){ var i,t=M.t,last=M.res.length?M.res[M.res.length-1]:null,fl=M.flash>0,show=fl||M.over,ok=last===true,st=show?(ok?'shorn':'rag'):'full',cx=170,gy=125;
   ctx.drawImage(spx('mg_meadow'),0,0);
-  /* the queue: sheep still waiting on the left, shorn ones graze on the right */
-  var left=Math.max(0,M.rounds-M.beat-(fl?0:1)),done=M.beat-(show?1:0); for(i=0;i<left;i++)spr('mg_lamb',16+i*27,114+(i%2)*4,Math.floor(t*0.7+i*0.6)%2,'',i%2); for(i=0;i<done;i++)spr('mg_lamb',306-i*28,112+(i%2)*4,Math.floor(t*0.8+i*0.4)%2,'s',1);
+  /* the queue: sheep still waiting on the right, shorn ones graze on the left */
+  var left=Math.max(0,M.rounds-M.beat-(fl?0:1)),done=M.beat-(show?1:0); for(i=0;i<left;i++)spr('mg_lamb',304-i*27,114+(i%2)*4,Math.floor(t*0.7+i*0.6)%2,'',i%2?0:1); for(i=0;i<done;i++)spr('mg_lamb',14+i*28,112+(i%2)*4,Math.floor(t*0.8+i*0.4)%2,'s',0);
   shad(cx,gy-2,54,6,0.3); var br=Math.sin(t*2.2)>0.4?1:0,sk=fl&&!ok?(Math.floor(t*30)%2?1:-1):0;
-  spr('mg_sheep',cx+sk,gy,0,st); var hf=(t%3.1)<0.14?1:(Math.floor(t*3)%4===0?2:0); spr('mg_shead',cx+42+sk,gy-52+br,hf,st==='shorn'?'shorn':'full');
+  spr('mg_sheep',cx+sk,gy,0,st,1); var hf=(t%3.1)<0.14?1:(Math.floor(t*3)%4===0?2:0); spr('mg_shead',cx-42+sk,gy-52+br,hf,st==='shorn'?'shorn':'full',1);
   /* shears follow the slider */
-  var X=cx-46+M.m*70,cut=fl?2:Math.floor(t*4)%3===0?1:0; var sy=gy-57+(fl?3:Math.round(Math.sin(t*3)));
+  var X=cx-24+M.m*70,cut=fl?2:Math.floor(t*4)%3===0?1:0; var sy=gy-57+(fl?3:Math.round(Math.sin(t*3)));
   spr('mg_shears',X,sy,cut);
-  var pile=Math.min(4,Math.ceil(M.wool/6)); shad(262,138,26,3,0.25); spr('mg_basket',262,140,pile);
-  if(fl){ var k=1-M.flash/0.3; if(ok)for(i=0;i<9;i++){ var u=Math.min(1,k*1.15),x0=cx-40+i*9,x1=244+(i%4)*10,y0=gy-58+(i*13)%22,y1=gy-40; spr('mg_tuft',x0+(x1-x0)*u*(0.6+(i%3)*0.2),y0+(y1-y0)*u-Math.sin(u*3.14)*(20+(i%4)*8),i%3); } mgBurst(X,gy-60,M.flash,ok,8,18); }
+  var pile=Math.min(4,Math.ceil(M.wool/6)); shad(58,138,26,3,0.25); spr('mg_basket',58,140,pile);
+  if(fl){ var k=1-M.flash/0.3; if(ok)for(i=0;i<9;i++){ var u=Math.min(1,k*1.15),x0=cx+40-i*9,x1=76-(i%4)*10,y0=gy-58+(i*13)%22,y1=gy-40; spr('mg_tuft',x0+(x1-x0)*u*(0.6+(i%3)*0.2),y0+(y1-y0)*u-Math.sin(u*3.14)*(20+(i%4)*8),i%3); } mgBurst(X,gy-60,M.flash,ok,8,18); }
   else if(!M.over){ for(i=0;i<3;i++){ var q=(t*0.45+i/3)%1; spr('mg_tuft',cx-34+i*22,gy-14+q*15,(i+1)%3); } }
   mgToks(M.rounds,M.res,60,34,16,true); mgGauge(130,M.m,M.zc,M.zw,M.flash,mgIsOk()); }
 
@@ -397,7 +402,7 @@ SPX.mg_soup={w:76,h:18,ox:38,oy:9,n:6,opts:['soup','soup-h','pie','bread'],draw:
   if(k==='soup')[[16,9,RP.roofY,4],[27,6,RP.leaf,4],[33,12,RP.red,4],[48,7,RP.roofY,4],[56,11,RP.leaf,4],[44,12,RP.wool,3]].forEach(function(c,i){ var dy=(f+i)%6<3?0:1; p.rect(c[0],c[1]+dy,4,2,c[2][hot?2:c[3]]); p.rect(c[0],c[1]+dy,4,1,c[2][hot?3:5]); p.rect(c[0],c[1]+dy+2,4,1,r[1]); });
   if(k==='pie')for(var i=0;i<9;i++){ var X=12+i*6,Y=6+(i*5)%8; p.rect(X,Y,3,2,r[1]); p.set(X,Y,r[5]); }
   [[22,8],[38,11],[52,6],[60,9],[14,7]].forEach(function(c,i){ var q=(f+i*2)%6; if(q<2){ p.ell(c[0],c[1],1+q,0.8+q*0.5,r[4]); p.set(c[0]-1,c[1]-1,r[5]); } else if(q<4){ p.ell(c[0],c[1]-1,3,2.2,r[4]); p.ell(c[0]-0.5,c[1]-1.6,1.6,1,r[5]); p.rect(c[0]-2,c[1]+1,5,1,r[1]); } else if(q===4){ p.ring(c[0],c[1],2.6,r[5]); p.ell(c[0],c[1],1.4,1,r[2]); } }); }};
-SPX.mg_spoon={w:200,h:90,ox:150,oy:68,n:3,draw:function(p,f){ /* anchor = where it dips; the hand holds the handle like a staff, the arm comes from the left */ var dx=[-8,0,8][f],H={x:151+dx*0.5,y:44,a:1.5708+dx*0.018,f:-1,g:3,e:[-6,76],tl:0.62}; hvGrip(p,0,H);
+SPX.mg_spoon={w:200,h:90,ox:150,oy:68,n:3,draw:function(p,f){ /* anchor = where it dips. LEFT fist from the left, palm side: index on top, thumb closed over it */ var dx=[-8,0,8][f],H={x:151+dx*0.35,y:49,a:-1.5708+dx*0.018,f:1,g:3,fist:1,e:[-6,60]}; hvGrip(p,0,H);
   mgLay(p,function(q){ mgRod(q,150,70,152+dx,16,function(t){ return 1.7+t*0.8; },RP.woodP,{max:3}); mgBall(q,152+dx,15,3,3,RP.woodP); }); hvGrip(p,1,H); p.del(136,69,34,21); }};
 SPX.mg_logs={w:96,h:18,ox:48,oy:16,draw:function(p){ mgLay(p,function(q){ mgRod(q,8,12,70,9,4,RP.bark,{seed:2}); }); mgLay(p,function(q){ mgRod(q,28,8,88,12,4,RP.bark,{seed:5}); q.ell(88,12,2.6,4,RP.woodP[3]); q.ell(88,12,1.2,2,RP.woodP[1]); }); for(var i=0;i<26;i++){ var x=10+i*3,y=12+(ph(i,2,3)*4|0); p.set(x,y,RP.glow[1+(i%4)]); p.set(x+1,y,RP.red[3]); } }};
 /* vertical heat gauge: scale x 214..234, y 30..154 */
@@ -447,21 +452,22 @@ SPX.mg_bench={w:320,h:192,opts:['loom','floor','roof','fence'],draw:function(p,f
   else mgLay(p,function(q){ var r=o==='fence'?RP.woodP:RP.wood; mgPlank(q,46,86,228,9,r,17); mgPoly(q,[[46,86],[274,86],[268,92],[52,92]],function(x,y){ return null; }); mgPlank(q,46,94,228,32,r,31); q.ell(274,109,2,15,r[4]); });
   p.rect(47,124,226,2,'#2614344d'); p.dark(60,127,200,4,0.35); }};
 SPX.mg_nail={w:14,h:30,ox:7,oy:28,opts:['up','bent','in'],draw:function(p,f,o){ var r=RP.iron; if(o==='in'){ mgLay(p,function(q){ q.ell(7,26,3,1.8,r[4]); q.rect(5,25,3,1,r[5]); }); return; } mgLay(p,function(q){ if(o==='up'){ q.rect(6,6,3,22,r[3]); q.rect(6,6,1,22,r[5]); q.rect(8,6,1,22,r[2]); q.rect(3,3,9,3,r[4]); q.rect(3,3,9,1,r[5]); q.rect(3,5,9,1,r[2]); } else { q.rect(6,16,3,12,r[3]); q.rect(6,16,1,12,r[5]); mgRod(q,7,16,12,8,1.2,r,{grain:0}); mgRod(q,9,5,13,10,1.4,r,{grain:0}); } }); if(o!=='in'){ p.rect(3,28,9,1,'#26143466'); } }};
-/* hammer with arm; anchor = middle of the striking face. frames 0 raised .. 2 hit */
-SPX.mg_hammer={w:240,h:190,ox:30,oy:84,n:3,draw:function(p,f){ var hx=30,hy=84,a=[-0.62,-0.2,0.02][f],ca=Math.cos(a),sa=Math.sin(a); /* handle goes right; head drops along the normal */
-  function P2(u,v){ return [hx+u*ca-v*sa,hy+u*sa+v*ca]; } /* u along handle, v down */
-  var h0=P2(-4,-19),h1=P2(96,-19),g=P2(82,-19); var H={x:g[0],y:g[1],a:a,f:-1,g:3.6,e:[250,f===0?92:f===1?112:128],tl:0.8}; hvGrip(p,0,H);
-  mgLay(p,function(q){ mgRod(q,h0[0],h0[1],h1[0],h1[1],function(t){ return 2.6+t*1.6-(t>0.3&&t<0.6?0.5:0); },RP.woodR,{max:5}); });
-  mgLay(p,function(q){ /* head */ var pts=[P2(-8,0),P2(8,0),P2(8,-6),P2(6,-8),P2(6,-28),P2(3,-38),P2(-3,-38),P2(-6,-28),P2(-6,-8),P2(-8,-6)]; mgPoly(q,pts,function(x,y){ var dx=x-hx,dy=y-hy,u=dx*ca+dy*sa,v=-dx*sa+dy*ca; if(v>-6)return RP.iron[u<-5?5:u<2?4:u<5?3:2]; if(v>-8)return RP.iron[1]; if(v<-30)return RP.iron[u<-1?5:3]; return RP.iron[u<-4?5:u<-1?4:u<3?3:u<5?2:1]; }); var m=P2(0,-19); mgRod(q,m[0]-3*ca,m[1]-3*sa,m[0]+3*ca,m[1]+3*sa,2.4,RP.woodP,{grain:0}); });
+/* hammer in the RIGHT hand from the lower right: palm side to us, thumb on top along the handle. The hand is the pivot: 0 raised (head up), 1 on the way, 2 hit.
+   anchor = middle of the striking face at the hit; the same for all frames */
+SPX.mg_hammer={w:240,h:200,ox:64,oy:140,n:3,draw:function(p,f){ var a=[0.86,0.42,0.07][f],gx=[151,147,142][f],gy=[112,120,127][f],ca=Math.cos(a),sa=Math.sin(a),H={x:gx,y:gy,a:a,f:-1,g:3.4,e:[gx+100,gy+[48,42,36][f]]},hx=gx-78*ca,hy=gy-78*sa;
+  function P2(u,v){ return [hx+u*ca-(v+19)*sa,hy+u*sa+(v+19)*ca]; } /* u along the handle from the head, v = 0 at the face */
+  hvGrip(p,0,H); var h0=P2(-4,-19),h1=P2(104,-19);
+  mgLay(p,function(q){ mgRod(q,h0[0],h0[1],h1[0],h1[1],function(t){ return 2.6+t*1.2-(t>0.3&&t<0.6?0.5:0); },RP.woodR,{max:5}); });
+  mgLay(p,function(q){ var pts=[P2(-8,0),P2(8,0),P2(8,-6),P2(6,-8),P2(6,-28),P2(3,-38),P2(-3,-38),P2(-6,-28),P2(-6,-8),P2(-8,-6)]; mgPoly(q,pts,function(x,y){ var dx=x-hx,dy=y-hy,u=dx*ca+dy*sa,v=-dx*sa+dy*ca-19; if(v>-6)return RP.iron[u<-5?5:u<2?4:u<5?3:2]; if(v>-8)return RP.iron[1]; if(v<-30)return RP.iron[u<-1?5:3]; return RP.iron[u<-4?5:u<-1?4:u<3?3:u<5?2:1]; }); var m=P2(0,-19); mgRod(q,m[0]-3*ca,m[1]-3*sa,m[0]+3*ca,m[1]+3*sa,2.4,RP.woodP,{grain:0}); });
   hvGrip(p,1,H); }};
-SPX.mg_left={w:160,h:80,ox:134,oy:22,draw:function(p){ /* the other hand steadies the board */ hvFlat(p,{x:112,y:28,a:-0.12,e:[-4,42],b:0.3}); }};
+SPX.mg_left={w:160,h:80,ox:134,oy:22,draw:function(p){ /* LEFT hand from the left, seen from the back: fingers to the right, thumb below, nearer to us */ hvFlat(p,{x:104,y:22,a:0.03,m:-1,e:[-6,34],b:0.25}); }};
 SPX.mg_tbox={w:60,h:46,ox:30,oy:44,draw:function(p){ mgLay(p,function(q){ mgRod(q,16,30,8,6,1.6,RP.woodP); mgPoly(q,[[2,3],[14,1],[15,7],[4,9]],function(x,y){return RP.iron[y<4?5:3];}); mgPoly(q,[[34,8],[52,2],[54,6],[38,24],[34,24]],function(x,y){ return RP.iron[(x+y)%5===0?5:4]; }); mgRod(q,36,28,33,10,2.4,RP.woodR); mgRod(q,26,28,25,8,1,RP.iron,{grain:0}); mgRod(q,25,16,25,6,2.2,RP.red,{grain:0}); }); mgLay(p,function(q){ mgPlank(q,3,24,54,18,RP.wood,9); q.rect(3,24,2,18,RP.wood[5]); q.rect(55,24,2,18,RP.wood[1]); q.rect(25,30,10,7,RP.brass[3]); q.rect(25,30,10,1,RP.brass[5]); q.rect(29,33,2,3,INK); }); }};
 function drawRepair(){ var r=REP[M.k],pr=S.prog[M.k]||0,i,t=M.t,fl=M.flash,ok=mgIsOk(),nx=160,by=M.k==='roof'?104:96,res=[]; if(M.over&&!S.prog[M.k]&&S.rep[M.k])pr=r.hits;
   ctx.drawImage(spx('mg_bench',0,M.k),0,0);
   /* driven nails */ var st=Math.floor(190/Math.max(1,r.hits)),vis=fl>0&&ok?pr-1:pr; for(i=0;i<vis;i++)spr('mg_nail',62+i*st+(62+i*st>140&&62+i*st<184?(62+i*st<160?-14:22):0),by+16,0,'in');
-  spr('mg_tbox',292,176); spr('mg_left',122,by+6);
+  spr('mg_tbox',292,176); spr('mg_left',122,98);
   if(!M.over||fl>0){ if(fl>0)spr('mg_nail',nx,by+10,0,ok?'in':'bent'); else spr('mg_nail',nx,by+10,0,'up'); }
-  var f=fl>0.2?2:fl>0.1?1:0,dy=f===2?0:f===1?-10:-27+Math.round(Math.sin(t*3)*1.5),hy=(ok||f!==2)?by+8:by-6; if(M.over&&fl<=0)dy=-20;
-  spr('mg_hammer',nx+(f===0?2:0),hy+dy,f);
+  var f=fl>0.2?2:fl>0.1?1:0,hy=(ok||f!==2)?by+8:by-6;
+  spr('mg_hammer',nx,hy+(f===0?Math.round(Math.sin(t*3)*1.5):0),f);
   if(fl>0){ var k=1-fl/0.3; mgBurst(nx,by+4,fl,ok,ok?14:8,ok?34:18); for(i=0;i<8;i++){ var a=-0.3-i*0.36,d=10+k*34; var X=nx+Math.cos(a)*d*(i%2?1:0.7),Y=by+6+Math.sin(a)*d*0.8+k*k*34; R(X,Y,4-(i%3),2,RP.woodP[2+i%4]); R(X+1,Y+1,2,1,RP.wood[2]); } if(f===2&&ok){ R(nx-22,by+7,8,1,'#fff'); R(nx+15,by+7,8,1,'#fff'); R(nx-16,by-4,1,5,'#fff'); R(nx+18,by-4,1,5,'#fff'); } }
   for(i=0;i<pr;i++)res.push(true); mgToks(r.hits,res,61,34,18,true); mgGauge(140,M.m,M.zc,M.zw,M.flash,ok); }
