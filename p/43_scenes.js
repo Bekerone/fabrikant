@@ -1,53 +1,68 @@
 /* ---------- scenes ---------- */
 var SCN={}, FCACHE=null;
+/* village layout: every building stands on its own plot. Value = shift in tiles from the first, crowded map (40x31) */
+var VW0=57, VH0=46;
+var VL={home:[2,2],shop:[6,2],sq:[11,3],office:[16,2],cafe:[1,7],mill:[17,6],club:[3,11],H1:[7,7],H2:[10,8],H3:[7,11],H4:[11,10],WK:[16,11],SC:[2,14],DR:[7,14],RF:[11,14],MT:[14,14],past:[16,14],river:[17,2]};
 function buildVillage(){
-  var w=40,h=31, base=new Uint8Array(w*h), sol=new Uint8Array(w*h), res=new Uint8Array(w*h);
+  var w=VW0,h=VH0, base=new Uint8Array(w*h), sol=new Uint8Array(w*h), res=new Uint8Array(w*h);
   function rb(x0,y0,x1,y1,v){for(var y=y0;y<=y1;y++)for(var x=x0;x<=x1;x++)base[y*w+x]=v;}
-  function rs(x0,y0,x1,y1){for(var y=y0;y<=y1;y++)for(var x=x0;x<=x1;x++)sol[y*w+x]=1;}
-  rb(36,0,39,h-1,2); rs(36,0,39,h-1); rb(33,14,35,18,2); rs(33,14,35,18);
-  rb(4,11,35,12,1); rb(5,8,5,10,1); rb(30,8,30,10,1); rb(14,5,24,9,3); rb(19,10,19,10,3);
-  rb(11,8,11,10,1); rb(22,13,22,28,1); rb(22,20,28,20,1); rb(28,19,28,19,1);
-  rb(9,13,9,28,1); rb(6,19,9,19,1); rs(4,14,8,18);
-  rb(10,17,21,17,1); rb(9,23,35,23,1); rb(3,28,27,28,1); rb(35,8,35,10,1); rb(30,24,30,24,1);
-  rs(11,13,14,16); rs(16,13,19,16); rs(11,19,14,22); rs(16,19,19,22);
-  rs(3,24,6,27); rs(11,24,14,27); rs(15,24,21,27); rs(24,24,27,27); rs(32,19,35,22); rs(35,6,35,7);
-  rb(28,24,35,28,0);
-  for(var fx=28;fx<=35;fx++){ if(fx!==30)sol[24*w+fx]=1; sol[28*w+fx]=1; } for(var fy=24;fy<=28;fy++){ sol[fy*w+28]=1; sol[fy*w+35]=1; }
-  rs(33,25,34,26);
-  rs(2,19,4,22); rb(3,23,8,23,1);
-  rs(3,3,8,7); sol[7*w+5]=0; rs(10,3,13,7); rs(9,7,9,7); rs(27,3,33,7); rs(16,5,20,6); rs(22,7,22,7); rs(18,7,18,7); rs(24,14,31,18);
-  for(var y=0;y<h;y++)for(var x=0;x<w;x++){ if(base[y*w+x]||sol[y*w+x]){ for(var dy=-1;dy<=1;dy++)for(var dx=-1;dx<=1;dx++){var xx=x+dx,yy=y+dy; if(xx>=0&&yy>=0&&xx<w&&yy<h)res[yy*w+xx]=1;} } }
+  function rs(x0,y0,x1,y1,k){ var q=k?VL[k]:[0,0]; for(var y=y0+q[1];y<=y1+q[1];y++)for(var x=x0+q[0];x<=x1+q[0];x++)sol[y*w+x]=1;}
+  /* river and the mill pond */
+  rb(53,0,56,h-1,2); rs(53,0,56,h-1); rb(50,20,52,24,2); rs(50,20,52,24);
+  /* high street with a gentle step, the square */
+  rb(2,15,24,16,1); rb(23,15,52,16,1); rb(25,8,35,12,3); rb(30,13,30,14,3);
+  /* footpaths to the doors */
+  rb(7,10,7,14,1); rb(17,10,17,14,1); rb(46,10,46,14,1); rb(52,10,52,14,1);
+  /* west lane: wanders a little */
+  rb(13,17,13,42,1); rb(7,26,13,26,1);
+  /* middle lane past the Banks and Cooper houses */
+  rb(13,25,35,25,1); rb(19,24,19,24,1);
+  /* east lane, mill yard */
+  rb(35,17,35,42,1); rb(35,26,45,26,1); rb(45,25,45,25,1);
+  /* lower lane: club, Hartley, farm, wheelwright, pasture gate */
+  rb(6,34,49,34,1); rb(28,33,28,33,1); rb(46,35,46,38,1);
+  /* south lane: school, doctor, Graves, butcher */
+  rb(6,42,39,42,1);
+  rs(4,14,8,18,'cafe'); rs(11,13,14,16,'H1'); rs(16,13,19,16,'H2'); rs(11,19,14,22,'H3'); rs(16,19,19,22,'H4');
+  rs(3,24,6,27,'SC'); rs(11,24,14,27,'DR'); rs(15,24,21,27,'RF'); rs(24,24,27,27,'MT'); rs(32,19,35,22,'WK'); rs(35,6,35,7,'river'); rs(2,19,4,22,'club');
+  var px=VL.past[0],py=VL.past[1],fx,fy,x,y;
+  rb(28+px,24+py,35+px,28+py,0);
+  for(fx=28;fx<=35;fx++){ if(fx!==30)rs(fx,24,fx,24,'past'); rs(fx,28,fx,28,'past'); } rs(28,24,28,28,'past'); rs(35,24,35,28,'past'); rs(33,25,34,26,'past');
+  rs(3,3,8,7,'home'); sol[9*w+7]=0; rs(10,3,13,7,'shop'); rs(9,7,9,7,'shop'); rs(27,3,33,7,'office'); rs(16,5,20,6,'sq'); rs(22,7,22,7,'sq'); rs(18,7,18,7,'sq'); rs(16,2,17,2,'sq');
+  rs(24,14,31,18,'mill'); sol[24*w+45]=0;
+  for(y=0;y<h;y++)for(x=0;x<w;x++){ if(base[y*w+x]||sol[y*w+x]){ for(var dy=-1;dy<=1;dy++)for(var dx=-1;dx<=1;dx++){var xx=x+dx,yy=y+dy; if(xx>=0&&yy>=0&&xx<w&&yy<h)res[yy*w+xx]=1;} } }
+  /* roofs rise above their plots: keep two more rows behind a house clear */
+  for(y=2;y<h-2;y++)for(x=2;x<w-1;x++)if(sol[y*w+x]&&!base[y*w+x]&&y>2)res[(y-2)*w+x]=1;
   var trees=[];
+  function tree(x,y){ if(sol[y*w+x])return; trees.push({x:x,y:y,k:H(x,y,51)}); sol[y*w+x]=1; }
+  /* a few groves on the commons instead of an even sprinkle */
+  [[39,29],[41,30],[43,29],[40,32],[38,31],[22,20],[23,28],[10,20],[3,20],[16,28],[10,38],[23,38],[42,37],[21,8],[40,7],[12,7],[38,20],[32,20],[32,29],[33,37],[3,36],[24,32]].forEach(function(q){ if(!res[q[1]*w+q[0]])tree(q[0],q[1]); });
   for(y=0;y<h;y++)for(x=0;x<w;x++){
-    if(res[y*w+x]&&!(y<2||y>=29||x<2))continue;
-    var edge=(y<2||y>=29||x<2), r=H(x,y,50);
-    if((edge&&r<0.8)||(!edge&&r<0.06&&x<36&&!(x>=21&&x<=33&&y>=13&&y<=21)&&!(x>=28&&x<=35&&y>=24))){ trees.push({x:x,y:y,k:H(x,y,51)}); sol[y*w+x]=1; }
+    var edge=(y<2||y>=h-2||x<2), r=H(x,y,50); if(!edge)continue;
+    if(base[y*w+x]===1)continue; if(r<0.8)tree(x,y);
   }
-  for(y=13;y<=19;y++)for(x=26;x<=32;x++){ if(x>=31&&y>=19)continue; if(!(x>=24&&x<=31&&y>=14&&y<=18)&&!(x>=33))sol[y*w+x]=0; }
-  for(y=14;y<=18;y++)for(x=24;x<=31;x++)sol[y*w+x]=1;
-  sol[18*w+28]=0;
   trees.sort(function(a,b){return a.y-b.y;});
   return {w:w,h:h,base:base,trees:trees,
-    solid:function(tx,ty){ if(tx<0||ty<0||tx>=w||ty>=h)return true; if(tx===28&&ty===18)return !S.hall; return !!sol[ty*w+tx]; },
-    warps:[{x:5,y:7,to:'home',sx:88,sy:126,d:1},{x:28,y:18,to:'factory',req:function(){return S.hall;}}],
+    solid:function(tx,ty){ if(tx<0||ty<0||tx>=w||ty>=h)return true; if(tx===45&&ty===24)return !S.hall; return !!sol[ty*w+tx]; },
+    warps:[{x:7,y:9,to:'home',sx:88,sy:126,d:1},{x:45,y:24,to:'factory',req:function(){return S.hall;}}],
     inter:[
-      {x:18.5,y:7.5,r:2.2,label:'Поговорить с торговцем',fn:function(){openDlg('market');}},
-      {x:11.5,y:8.4,r:1.8,label:'Войти в строительный магазин',fn:function(){openDlg('shop');}},
-      {x:3.5,y:23.4,r:1.5,label:function(){ return casOpen()?T2('Клуб «Червонный туз»: войти','The Red Ace club: go in'):T2('Клуб «Червонный туз» (с 18:00 до полуночи)','The Red Ace club (18:00 to midnight)'); },fn:function(){casEnter();}},
-      {x:6.5,y:19.4,r:1.8,label:'Войти в кафе',fn:function(){openDlg('cafe');}},
-      {x:12.5,y:17.4,r:1.5,label:'Дом Бэнксов',fn:function(){say(homeSay('H1','Здесь живут Джон и Сара Бэнкс.'));}},
-      {x:17.5,y:17.4,r:1.5,label:'Дом Куперов',fn:function(){say(homeSay('H2','Здесь живут Уильям и Элиза Купер.'));}},
-      {x:12.5,y:23.4,r:1.5,label:'Дом Хартли',fn:function(){say(homeSay('H3','Здесь живут Генри и Джейн Хартли.'));}},
-      {x:17.5,y:23.4,r:1.5,label:'Ферма Фостеров',fn:function(){say(homeSay('H4','Здесь живут пастух Томас и его дочь Анна.'));}},
-      {x:4.5,y:28.4,r:1.5,label:'Школа',fn:function(){say(homeSay('SC','Деревенская школа. Здесь учит Элла Хоуп.'));}},
-      {x:18.5,y:28.4,r:1.6,label:function(){return S.riv.bought?T2('Войти на фабрику (бывшую Грейвса)','Enter the mill (formerly Graves’)'):'Мануфактура Грейвса';},fn:function(){ if(S.riv.bought){ S.wantG=1; FADE={t:0,w:{to:'factory'},done:false}; return; } else say(homeSay('RFin','Мануфактура Ричарда Грейвса.')); }},
-      {x:12.5,y:28.4,r:1.5,label:'Кабинет доктора',fn:function(){say(homeSay('DR','Кабинет доктора Эшворта.'));}},
-      {x:25.5,y:28.4,r:1.5,label:'Мясная лавка Марты Блэк',fn:function(){say(homeSay('MT','Мясная лавка Марты Блэк.'));}},
-      {x:33.5,y:23.4,r:1.5,label:'Мастерская колёс',fn:function(){say(homeSay('WK','Мастерская колёсного мастера Эдварда Райта.'));}},
-      {x:21.5,y:10.2,r:1.7,show:function(){return !!invVisitor();},label:function(){var v=invVisitor(); return (LANG==='en'?'Talk: ':'Поговорить: ')+L2(VIS[v.who].n);},fn:function(){invTalk();}},
-      {x:22.5,y:7.5,r:1.8,label:'Доска объявлений: найм и заказы',fn:function(){openDlg('board');}},
-      {x:30.5,y:8.4,r:1.8,label:'Войти в контору',fn:function(){openDlg('office');}},
-      {x:28.5,y:19.4,r:2.6,label:function(){return !S.land?'Пустырь продаётся. Участок покупают в конторе':!S.hall?'Участок куплен. Заказать здание можно в конторе':'Войти в фабрику (дверь выше)';},fn:function(){say(!S.land?'Участок можно купить в конторе.':!S.hall?'Закажите постройку здания в конторе.':'Подойдите к двери.');}}
+      {x:18.5+VL.sq[0],y:7.5+VL.sq[1],r:2.2,label:'Поговорить с торговцем',fn:function(){openDlg('market');}},
+      {x:11.5+VL.shop[0],y:8.4+VL.shop[1],r:1.8,label:'Войти в строительный магазин',fn:function(){openDlg('shop');}},
+      {x:3.5+VL.club[0],y:23.4+VL.club[1],r:1.5,label:function(){ return casOpen()?T2('Клуб «Червонный туз»: войти','The Red Ace club: go in'):T2('Клуб «Червонный туз» (с 18:00 до полуночи)','The Red Ace club (18:00 to midnight)'); },fn:function(){casEnter();}},
+      {x:6.5+VL.cafe[0],y:19.4+VL.cafe[1],r:1.8,label:'Войти в кафе',fn:function(){openDlg('cafe');}},
+      {x:12.5+VL.H1[0],y:17.4+VL.H1[1],r:1.5,label:'Дом Бэнксов',fn:function(){say(homeSay('H1','Здесь живут Джон и Сара Бэнкс.'));}},
+      {x:17.5+VL.H2[0],y:17.4+VL.H2[1],r:1.5,label:'Дом Куперов',fn:function(){say(homeSay('H2','Здесь живут Уильям и Элиза Купер.'));}},
+      {x:12.5+VL.H3[0],y:23.4+VL.H3[1],r:1.5,label:'Дом Хартли',fn:function(){say(homeSay('H3','Здесь живут Генри и Джейн Хартли.'));}},
+      {x:17.5+VL.H4[0],y:23.4+VL.H4[1],r:1.5,label:'Ферма Фостеров',fn:function(){say(homeSay('H4','Здесь живут пастух Томас и его дочь Анна.'));}},
+      {x:4.5+VL.SC[0],y:28.4+VL.SC[1],r:1.5,label:'Школа',fn:function(){say(homeSay('SC','Деревенская школа. Здесь учит Элла Хоуп.'));}},
+      {x:18.5+VL.RF[0],y:28.4+VL.RF[1],r:1.6,label:function(){return S.riv.bought?T2('Войти на фабрику (бывшую Грейвса)','Enter the mill (formerly Graves’)'):'Мануфактура Грейвса';},fn:function(){ if(S.riv.bought){ S.wantG=1; FADE={t:0,w:{to:'factory'},done:false}; return; } else say(homeSay('RFin','Мануфактура Ричарда Грейвса.')); }},
+      {x:12.5+VL.DR[0],y:28.4+VL.DR[1],r:1.5,label:'Кабинет доктора',fn:function(){say(homeSay('DR','Кабинет доктора Эшворта.'));}},
+      {x:25.5+VL.MT[0],y:28.4+VL.MT[1],r:1.5,label:'Мясная лавка Марты Блэк',fn:function(){say(homeSay('MT','Мясная лавка Марты Блэк.'));}},
+      {x:33.5+VL.WK[0],y:23.4+VL.WK[1],r:1.5,label:'Мастерская колёс',fn:function(){say(homeSay('WK','Мастерская колёсного мастера Эдварда Райта.'));}},
+      {x:21.5+VL.sq[0],y:10.2+VL.sq[1],r:1.7,show:function(){return !!invVisitor();},label:function(){var v=invVisitor(); return (LANG==='en'?'Talk: ':'Поговорить: ')+L2(VIS[v.who].n);},fn:function(){invTalk();}},
+      {x:22.5+VL.sq[0],y:7.5+VL.sq[1],r:1.8,label:'Доска объявлений: найм и заказы',fn:function(){openDlg('board');}},
+      {x:30.5+VL.office[0],y:8.4+VL.office[1],r:1.8,label:'Войти в контору',fn:function(){openDlg('office');}},
+      {x:28.5+VL.mill[0],y:19.4+VL.mill[1],r:2.6,label:function(){return !S.land?'Пустырь продаётся. Участок покупают в конторе':!S.hall?'Участок куплен. Заказать здание можно в конторе':'Войти в фабрику (дверь выше)';},fn:function(){say(!S.land?'Участок можно купить в конторе.':!S.hall?'Закажите постройку здания в конторе.':'Подойдите к двери.');}}
     ]};
 }
 function buildHome(){
@@ -59,7 +74,7 @@ function buildHome(){
       if(ty===3&&(tx===3||tx===7||tx===8))return true; if(tx===10&&(ty===3||ty===4))return true; if(ty===6&&(tx===3||tx===4))return true; if(tx===9&&ty===6)return true; if(S.houseDone&&tx===10&&ty===5)return true; if(tx===6&&ty===2)return true;
       return false;
     },
-    warps:[{x:5,y:8,to:'village',sx:88,sy:142,d:0},{x:9,y:1,to:'yard',sx:9*T+8,sy:3*T+6,d:0}],
+    warps:[{x:5,y:8,to:'village',sx:120,sy:174,d:0},{x:9,y:1,to:'yard',sx:9*T+8,sy:3*T+6,d:0}],
     inter:[
       {x:6.5,y:3.4,r:1.6,label:'Печь: приготовить еду',fn:function(){openDlg('stove');}},
       {x:3.5,y:3.5,r:1.9,label:'Прясть пряжу (мини-игра)',fn:function(){startSpin();}},
@@ -80,7 +95,7 @@ function factoryScene(){
       if(tx<0||ty<0||tx>=w||ty>=h)return true; if(ty<2||tx===0||tx===w-1)return true; if(ty===h-1)return tx!==dx;
       var c=cell(tx-1,ty-2); return !!(c&&DEF[c.type].solid);
     },
-    warps:[{x:dx,y:h-1,to:'village',sx:S.inG?296:456,sy:S.inG?476:318,d:0}], inter:[]};
+    warps:[{x:dx,y:h-1,to:'village',sx:S.inG?472:728,sy:S.inG?684:414,d:0}], inter:[]};
   FCACHE={key:key,sc:sc}; return sc;
 }
 function getScene(n){ if(n==='factory')return factoryScene(); return SCN[n]||(SCN[n]=(n==='village'?buildVillage():n==='yard'?buildYard():n==='casino'?buildCasino():buildHome())); }

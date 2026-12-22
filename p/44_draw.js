@@ -9,7 +9,7 @@ function camPad(){
   return CPAD;
 }
 function camFor(sc){
-  var wp=sc.w*TS(), hp=sc.h*TS(), cpx=P.x, cpy=P.y, l=0, b=0; if(ANIM){ cpx=6*T; cpy=7*T; }
+  var wp=sc.w*TS(), hp=sc.h*TS(), cpx=P.x, cpy=P.y, l=0, b=0; if(ANIM){ cpx=8*T; cpy=9*T; }
   if(P.sc==='factory'){ var q=camPad(); l=q.l?Math.max(0,q.l-FT+4):0; b=q.b?Math.max(0,q.b-FT+4):0; }
   camX=wp+l<=VW?-Math.max(l,Math.round((VW-wp)/2)):Math.max(-l,Math.min(wp-VW,Math.round(cpx-(VW+l)/2)));
   camY=hp+b<=VH?-Math.max(0,Math.round((VH-b-hp)/2)):Math.max(0,Math.min(hp-VH+b+(DLG==='npc'?38:0),Math.round(cpy-12-(VH-b)/2+(DLG==='npc'?38:0))));
@@ -61,7 +61,7 @@ function drawVillage(sc,t){
   drawGround(sc,t);
   var dr=[];
   drawTrees(dr,sc,t); drawBuildings(dr,t); drawProps(dr,t);
-  dr.push({y:8*T-1,f:function(){ drawChar('merchant',0,0,18*T+8,8*T-3); }});
+  dr.push({y:11*T-1,f:function(){ drawChar('merchant',0,0,29*T+8,11*T-3); }});
   drawVisitors(dr);
   NPCS.forEach(function(n){ if(n.hid)return; if(n.x>=camX-12&&n.x<=camX+VW+12&&n.y>=camY&&n.y<=camY+VH+20)dr.push({y:n.y,f:function(){ if(LOC[n.loc]&&LOC[n.loc].sit&&!n.to&&!n.path.length)drawSit(n.id,n.x,n.y); else drawChar(n.id,n.d,n.w,n.x,n.y);}}); });
   dr.push({y:P.y,f:function(){drawChar('player',P.d,P.w,P.x,P.y);}});

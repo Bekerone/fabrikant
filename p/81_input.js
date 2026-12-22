@@ -18,7 +18,7 @@ function movePlayer(dt){
   else if(JOY.on&&JOY.m>0.18){ ix=JOY.x; iy=JOY.y; jrun=JOY.m>0.9; }
   else if(PATH){ var pv=pathStep(dt); if(pv){ ix=pv[0]; iy=pv[1]; } }
   if(!ix&&!iy){P.w=0;return;}
-  var run=(keys.ShiftLeft||keys.ShiftRight||vk.run||jrun)&&S.en>0, len=Math.sqrt(ix*ix+iy*iy), sp=(run?100:64)*(S.en>0?1:0.55)*dt, dx=ix/len*sp, dy=iy/len*sp;
+  var run=(keys.ShiftLeft||keys.ShiftRight||vk.run||jrun)&&S.en>0, len=Math.sqrt(ix*ix+iy*iy), sp=(P.sc==='village'?1.3:1)*(run?100:64)*(S.en>0?1:0.55)*dt, dx=ix/len*sp, dy=iy/len*sp;
   if(Math.abs(ix)>=Math.abs(iy)&&ix)P.d=ix>0?2:3; else P.d=iy>0?0:1;
   if(canStand(sc,P.x+dx,P.y))P.x+=dx;
   if(canStand(sc,P.x,P.y+dy))P.y+=dy;

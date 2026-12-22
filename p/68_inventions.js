@@ -117,7 +117,7 @@ var INV=[
    done:['Дорога открыта для всех, кто работает. Глазго, Лондон, вся страна рядом.','The line is open to all who work. Glasgow, London, the whole country is within reach.']}}
 ];
 var INVBY={}; INV.forEach(function(v){ INVBY[v.id]=v; });
-var VISPOS={x:21*T+8,y:9*T+12};
+var VISPOS={x:32*T+8,y:12*T+12};
 function invS(id){ if(!S.inv)S.inv={}; return S.inv[id]||(S.inv[id]={q:0,sp:0,sg:0,dm:0}); }
 function invOwnedHtml(){
   var h='', n=0; INV.forEach(function(v){ if(!invHas(v.id))return; n++; h+='<div class="invr"><b>'+L2(v.n)+'<br><small class="dim">'+L2(v.eff)+'</small></b><span class="mono">'+T2('работает','active')+'</span></div>'; });

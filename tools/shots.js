@@ -14,7 +14,7 @@ const F=(f,a)=>pg.evaluate(f,a);
 const save=(n,u)=>fs.writeFileSync(out+'/'+n+'.png',Buffer.from(u.split(',')[1],'base64'));
 const up=(u,k)=>F(async([u,k])=>{const i=new Image();i.src=u;await i.decode();const c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(i,0,0,c.width,c.height);return c.toDataURL();},[u,k]);
 const map=async(n,scene,k,t)=>{ if(W(n))save(n,await up(await F(([s,t])=>__fab.mapShot(s,t),[scene,t||1.3]),k||3)); };
-await F(()=>{const S=__fab.S; S.dayT=300; __fab.tp('village',8*16,10*16);});
+await F(()=>{const S=__fab.S; S.dayT=300; __fab.tp('village',8*16,12*16);});
 await map('village_ruin','village',2); await map('home_ruin','home',4);
 await F(()=>{const f=__fab,S=f.S; S.houseDone=1; S.hall=1; S.rep={roof:1,loom:1,floor:1,fence:1}; S.sheep=3; S.money=30000; S.bp={jenny:true,loom:true,wheel:true}; S.inv={shuttle:{q:4},frame:{q:4},mule:{q:4},steam:{q:4},power:{q:4},bleach:{q:4},jacq:{q:4}}; f.setLand(); S.wool=60;S.stock.yarn=30;S.stock.cloth=20;
  for(let i=0;i<7;i++)S.workers.push({id:S.nid++,name:'W'+i,speed:1,stam:1,wage:24,energy:100});
@@ -24,7 +24,7 @@ await F(()=>{const f=__fab,S=f.S; S.houseDone=1; S.hall=1; S.rep={roof:1,loom:1,
 await map('factory','factory',4,2.2); await map('home','home',4); await map('yard','yard',4); await map('casino','casino',4);
 await map('village','village',3);
 const view=async(n,sc,x,y,h)=>{ if(!W(n))return; await F(([sc,x,y,h])=>{__fab.S.dayT=(h-6)*60; __fab.tp(sc,x*16,y*16);},[sc,x,y,h]); await pg.waitForTimeout(450); await pg.screenshot({path:out+'/'+n+'.png'}); };
-await view('v_square','village',19,10,12); await view('v_factory','village',28,20,15); await view('v_school','village',9,28.7,10); await view('v_night','village',9,20,21.5); await view('v_sunset','village',19,10,20); await view('v_late','village',19,10,23.3); await view('v_farm','village',28,24,17);
+await view('v_square','village',30,13,12); await view('v_factory','village',45,26,15); await view('v_school','village',13,42.7,10); await view('v_night','village',13,26,21.5); await view('v_sunset','village',30,13,20); await view('v_late','village',30,13,23.3); await view('v_farm','village',43,35.5,17);
 const mini=async(n,f)=>{ if(!W(n))return; try{ await F(f); await pg.waitForTimeout(700); await pg.screenshot({path:out+'/'+n+'.png'}); await pg.keyboard.press('Escape'); await pg.waitForTimeout(200);}catch(e){console.log(n,e.message.slice(0,150));} };
 await F(()=>{__fab.S.dayT=300;__fab.tp('home',5*16,5*16);});
 await mini('m_spin',()=>{__fab.startSpin();}); await mini('m_weave',()=>{__fab.startWeave();});

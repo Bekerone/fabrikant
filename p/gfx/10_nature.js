@@ -171,30 +171,30 @@ function natRipples(g,x0,x1,o){ var W=(x1-x0),HH=g.p.h,w0=g.p.w,out=[],f,a,b,w=R
 /* ---- village land, painted once ---- */
 var NATG={};
 /* what stands on each "tree" tile. Low things along the southern lane so that people stay visible */
-var NAT_PROP={'16,2':1,'17,2':1,'0,7':1,'1,7':1,'1,8':1,'1,9':1,'1,10':1,'1,11':1};
+var NAT_PROP={'0,10':1,'1,10':1,'1,11':1,'1,12':1,'1,13':1,'1,14':1,'2,14':1};
 function natPick(tr,sc){ var x=tr.x,y=tr.y,a=ph(x,y,301),b=ph(x,y,302),z=natN(x*16,y*16,75,303); if(NAT_PROP[x+','+y])return null;
-  if(sc.base[y*sc.w+x]===2&&x<sc.w-1)return y<2?(x===36?['rock',0,'',7]:x===37&&y===0?['reeds',0,'',7]:null):(y===29&&x===37)?null:['reeds',b<0.5?0:1,'',7];
-  if(y>=29){ if(y===29||(x<2&&y<30))return a<0.5?['bush',b<0.4?0:b<0.7?1:2,'',12]:a<0.62?['bush',0,'r',12]:a<0.74?['bush',2,'y',12]:a<0.84?['bush',1,'w',12]:a<0.93?['stump',b<0.5?0:1,'',9]:['pineS',1,'',9]; return a<0.3?['apple',b<0.5?0:1,'g',13]:a<0.45?['apple',0,'b',13]:a<0.72?['pineS',b<0.5?0:1,'',9]:['bush',b<0.5?0:1,b>0.7?'b':'',12]; }
-  if(y>1&&x>1)return ['apple',b<0.5?0:1,'',13];
+  if(sc.base[y*sc.w+x]===2&&x<sc.w-1)return y<2?(x===53?['rock',0,'',7]:x===54&&y===0?['reeds',0,'',7]:null):(y===sc.h-2&&x===54)?null:['reeds',b<0.5?0:1,'',7];
+  if(y>=sc.h-2){ if(y===sc.h-2||(x<2&&y<sc.h-1))return a<0.5?['bush',b<0.4?0:b<0.7?1:2,'',12]:a<0.62?['bush',0,'r',12]:a<0.74?['bush',2,'y',12]:a<0.84?['bush',1,'w',12]:a<0.93?['stump',b<0.5?0:1,'',9]:['pineS',1,'',9]; return a<0.3?['apple',b<0.5?0:1,'g',13]:a<0.45?['apple',0,'b',13]:a<0.72?['pineS',b<0.5?0:1,'',9]:['bush',b<0.5?0:1,b>0.7?'b':'',12]; }
+  if(y>1&&x>1)return a<0.36?['oak',Math.floor(b*4),'',17]:a<0.5?['oak',Math.floor(b*4),'l',17]:a<0.68?['birch',b<0.5?0:1,'',12]:a<0.86?['apple',b<0.5?0:1,'',13]:['pine',Math.floor(b*4),'',14];
   if(x===sc.w-1)return ['birch',b<0.5?0:1,'',12];
-  if(x===1&&y>18&&y<25)return ['bush',b<0.4?0:b<0.7?1:2,a<0.3?'b':a<0.5?'r':'',11];
-  if(x<2&&(y===11||y===13))return ['bush',b<0.4?0:b<0.7?1:2,a<0.4?'y':'',12];
-  if(x<2&&y===14)return a<0.5?['pineS',0,'',9]:['apple',0,'b',13];
+  if(x===1&&y>22&&y<30)return ['bush',b<0.4?0:b<0.7?1:2,a<0.3?'b':a<0.5?'r':'',11];
+  if(x<2&&(y===14||y===17))return ['bush',b<0.4?0:b<0.7?1:2,a<0.4?'y':'',12];
+  if(x<2&&y===18)return a<0.5?['pineS',0,'',9]:['apple',0,'b',13];
   if(z>0.55)return a<0.62?['pine',Math.floor(b*4),'',14]:a<0.8?['oak',Math.floor(b*4),'',17]:['birch',b<0.5?0:1,'',12];
   return a<0.52?['oak',Math.floor(b*4),'',17]:a<0.66?['oak',Math.floor(b*4),'l',17]:a<0.8?['birch',b<0.5?0:1,'',12]:a<0.88?['pine',Math.floor(b*4),'',14]:['apple',b<0.5?0:1,b<0.6?'b':'',13]; }
 function natJit(tr){ return [Math.round((ph(tr.x,tr.y,311)-0.5)*7)-(tr.x===1?3:0),Math.round((ph(tr.x,tr.y,312)-0.5)*4)]; }
-function natVillage(sc){ if(NATG.v&&NATG.v.sc===sc)return NATG.v; var tr=[],bs=function(x,y){ if(x<0||y<0||x>=sc.w||y>=sc.h)return 0; var b=sc.base[y*sc.w+x]; if(!b&&x<4&&(y===12||(y===11&&x>1)))return 1; return b; };
-  sc.trees.forEach(function(t){ var k=natPick(t,sc); if(!k||(sc.base[t.y*sc.w+t.x]===2&&t.x<sc.w-1))return; var j=natJit(t); tr.push({x:t.x+j[0]/16,y:t.y+j[1]/16,rx:k[3],edge:t.x<2||t.y<2||t.y>28}); });
-  var g=natLand(sc.w,sc.h,bs,{trees:tr,seed:7,far:1,after:natVillageDeco}); return (NATG.v={sc:sc,c:g.p.canvas(),rip:natRipples(g,33*16,640),rx:33*16}); }
+function natVillage(sc){ if(NATG.v&&NATG.v.sc===sc)return NATG.v; var tr=[],bs=function(x,y){ if(x<0||y<0||x>=sc.w||y>=sc.h)return 0; var b=sc.base[y*sc.w+x]; if(!b&&x<4&&(y===16||(y===15&&x>1)))return 1; return b; };
+  sc.trees.forEach(function(t){ var k=natPick(t,sc); if(!k||(sc.base[t.y*sc.w+t.x]===2&&t.x<sc.w-1))return; var j=natJit(t); tr.push({x:t.x+j[0]/16,y:t.y+j[1]/16,rx:k[3],edge:t.x<2||t.y<2||t.y>sc.h-3}); });
+  var g=natLand(sc.w,sc.h,bs,{trees:tr,seed:7,far:1,after:natVillageDeco}); return (NATG.v={sc:sc,c:g.p.canvas(),rip:natRipples(g,50*16,sc.w*16),rx:50*16}); }
 /* flat decoration baked into the village ground */
 function natStamp(p,n,x,y,f,o,M){ var s=SPX[n],q=spxPx(n,f,o),a,b,X,Y; p.blit(q,x-s.ox,y-s.oy); if(M)for(b=0;b<q.h;b++)for(a=0;a<q.w;a++){ X=x-s.ox+a;Y=y-s.oy+b; if(q.has(a,b)&&X>=0&&Y>=0&&X<p.w&&Y<p.h)M[Y*p.w+X]=5; } }
 function natBed(p,x,y,w,s){ var h=9,i; p.fn(x,y,w,h,function(a,b,u,v){ if((u===0||u===w-1)&&(v===0||v===h-1))return null; var e=v===0||v===h-1||u===0||u===w-1; if(e)return RP.stoneW[((u+v)%5===0)?1:v===h-1?3:4]; return RP.soil[ph(a>>1,b,s)<0.3?2:1]; });
   for(i=0;i<Math.floor((w-4)/4);i++){ var k=[0,4,1,2,3,5][(i+s)%6],X=x+2+i*4; p.set(X,y+5,RP.leaf[3]);p.set(X+2,y+6,RP.leaf[3]);p.set(X+1,y+6,RP.leaf[2]);p.set(X+1,y+5,RP.leaf[4]); var c=NATF[k],Y=y+1+(i%2); p.set(X+1,Y,c[0]);p.set(X,Y+1,c[0]);p.set(X+2,Y+1,c[1]);p.set(X+1,Y+2,c[1]);p.set(X+1,Y+1,c[2]);p.set(X+1,Y+3,RP.leaf[2]); } }
 function natVillageDeco(p,M){
-  natBed(p,14*16+10,4*16+6,20,1); natBed(p,21*16+6,4*16+6,52,3);
-  [[587,60,0],[600,72,1],[618,150,2],[606,205,1],[588,216,0],[612,340,2],[596,352,0],[622,420,1],[600,92,2],[541,240,1]].forEach(function(q){ natStamp(p,'lily',q[0],q[1],q[2],'',M); });
-  [[583,46,1],[582,232,0],[584,330,2],[583,398,0],[535,238,2],[585,436,1],[584,300,2]].forEach(function(q){ natStamp(p,'rock',q[0],q[1],q[2],'',M); });
-  natStamp(p,'pr_jetty',573,159,0,'',M); }
+  natBed(p,25*16+10,7*16+6,20,1); natBed(p,32*16+6,7*16+6,52,3); function vy2(y){ return y>=200&&y<=310?y+96:Math.round(y*1.48); }
+  [[587,60,0],[600,72,1],[618,150,2],[606,205,1],[588,216,0],[612,340,2],[596,352,0],[622,420,1],[600,92,2],[541,240,1]].forEach(function(q){ natStamp(p,'lily',q[0]+272,vy2(q[1]),q[2],'',M); });
+  [[583,46,1],[582,232,0],[584,330,2],[583,398,0],[535,238,2],[585,436,1],[584,300,2]].forEach(function(q){ natStamp(p,'rock',q[0]+272,vy2(q[1]),q[2],'',M); });
+  natStamp(p,'pr_jetty',573+272,159+32,0,'',M); }
 function natCopy(c,ox,oy){ /* visible part only */ var x=Math.max(ox,Math.floor(camX)),y=Math.max(oy,Math.floor(camY)),x2=Math.min(ox+c.width,Math.ceil(camX+VW)+1),y2=Math.min(oy+c.height,Math.ceil(camY+VH)+1); if(x2>x&&y2>y)ctx.drawImage(c,x-ox,y-oy,x2-x,y2-y,x,y,x2-x,y2-y); }
 function drawGround(sc,t){ var g=natVillage(sc); natCopy(g.c,0,0); natCopy(g.rip[Math.floor(t*5)%8],g.rx,0); }
 

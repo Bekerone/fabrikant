@@ -158,7 +158,7 @@ function drawRivalFactory(dr,t){
 }
 /* ---- the repair scene: scaffolding goes up, the new house appears board by board from the ground, the ruin leaves from the top ---- */
 function drawHouseAnim(t){
-  var p=animProg(),s=SPX.h_home,x=3*T,y=8*T,X=x-s.ox,Y=y-s.oy,h=s.h,cut=Math.round(h*(1-p)),A=ANIM.t,i,k;
+  var p=animProg(),s=SPX.h_home,x=(3+VL.home[0])*T,y=(8+VL.home[1])*T,X=x-s.ox,Y=y-s.oy,h=s.h,cut=Math.round(h*(1-p)),A=ANIM.t,i,k;
   var a=spx('h_home',0,'RWF'),b=spx('h_home',0,'');
   if(cut>0)ctx.drawImage(a,0,0,s.w,cut,X,Y,s.w,cut);
   if(cut<h){ for(i=0;i<s.w;i+=8){ var c=Math.max(0,Math.min(h,cut+(p>0&&p<1?Math.round(ph(i,1,5)*8-4):0))); if(c<cut)ctx.drawImage(b,i,c,8,h-c,X+i,Y+c,8,h-c); else { if(c>cut)ctx.drawImage(a,i,cut,8,c-cut,X+i,Y+cut,8,c-cut); ctx.drawImage(b,i,c,8,h-c,X+i,Y+c,8,h-c); } } }

@@ -123,7 +123,7 @@ function buildCasino(){ var w=12,h=9;
   return {w:w,h:h,
     solid:function(tx,ty){ if(tx<0||ty<0||tx>=w||ty>=h)return true; if(tx===0||tx===w-1)return true; if(ty<2)return true; if(ty===h-1)return tx!==5;
       if(ty>=3&&ty<=4&&tx>=1&&tx<=3)return true; if(ty>=3&&ty<=4&&tx>=8&&tx<=10)return true; if(ty===2&&tx>=4&&tx<=7)return true; if(ty===6&&tx>=9&&tx<=10)return true; return false; },
-    warps:[{x:5,y:8,to:'village',sx:3*T+8,sy:23*T+10,d:0}],
+    warps:[{x:5,y:8,to:'village',sx:6*T+8,sy:34*T+10,d:0}],
     inter:[
       {x:2.5,y:5.4,r:1.7,label:function(){return T2('Стол Блэк Джека','Blackjack table');},fn:function(){casStart('bj');}},
       {x:6,y:3.6,r:1.9,label:function(){return T2('Механические скачки','Mechanical horse race');},fn:function(){casStart('race');}},
