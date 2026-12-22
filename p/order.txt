@@ -40,10 +40,8 @@
 83_drtag
 84_draft
 85_tastes
-86_fight
 87_mills
 88_wool
-89_crisis
 gfx/px
 gfx/10_nature
 gfx/12_props
