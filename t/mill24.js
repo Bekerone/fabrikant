@@ -6,7 +6,7 @@ for(const mob of [false,true]){
  const pg=await cx.newPage(); pg.on('pageerror',e=>bad.push('ERR '+e.stack.slice(0,300))); await pg.route('**/fonts.g*/**',r=>r.abort());
  await pg.goto('file://'+path.resolve('fabrikant3.html')); await pg.waitForTimeout(400); await pg.evaluate(()=>document.querySelector('[data-act=newgame]').click()); await pg.waitForTimeout(300);
  await pg.evaluate(()=>{for(let i=0;i<14;i++){const e=document.querySelector('[data-act=inext]')||document.querySelector('[data-act=ctrlset]')||document.querySelector('[data-act=close]');if(e)e.click();}});
- if(mob)await pg.evaluate(()=>{const e=document.querySelector('.ctrlopt');if(e)e.click();});
+ if(mob)for(let i=0;i<8;i++){await pg.waitForTimeout(150);await pg.evaluate(()=>{const e=document.querySelector('[data-act=ctrlset]');if(e)e.click();});}
  for(const land of [0,1,2,3]){
   const d=await pg.evaluate(land=>{const f=__fab,S=f.S;S.houseDone=1;S.hall=1;S.money=99999;S.bp={jenny:true,loom:true,wheel:true};S.dayT=200;f.setLand();S.land=land;S.grid=[];try{f.ensureGrid&&f.ensureGrid();}catch(e){} const D=f.dims();S.grid=Array.from({length:D.h||D[1]},()=>Array(D.w||D[0]).fill(null)); const sc=f.getScene('factory'); f.tp('factory',sc.doorX*24+12,(sc.h-1)*24-2); return {D,w:sc.w,h:sc.h,door:sc.doorX,mode:f.MODE};},land);
   await pg.waitForTimeout(250); const gw=d.w-2, gh=d.h-3; let ok=0,n=0;

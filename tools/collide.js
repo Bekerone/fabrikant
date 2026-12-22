@@ -1,0 +1,8 @@
+// ищет верхнеуровневые переменные, объявленные в двух файлах: в общей функции последняя затирает первую
+const fs=require('fs'),cp=require('child_process');let ac;try{ac=require('acorn');}catch(e){console.log('npm i acorn');process.exit(1);}
+const seen={},fn={};for(const m of fs.readFileSync('p/order.txt','utf8').split('\n').filter(Boolean)){let s=fs.readFileSync('p/'+m.trim()+'.js','utf8');let t;try{t=ac.parse(s,{ecmaVersion:2020,allowReturnOutsideFunction:true});}catch(e){ if(/90_main|00_i18n/.test(m)){ try{t=ac.parse('(function(){'+s.replace(/\}\)\(\);?\s*$/,'')+'\n})()',{ecmaVersion:2020}).body[0].expression.callee;t={body:t.body.body};}catch(e2){try{t=ac.parse(s+'\n})()',{ecmaVersion:2020});const f=t.body[t.body.length-1].expression.callee;t={body:f.body.body};}catch(e3){console.log('не разобран',m,e3.message);continue;}} } else {console.log('не разобран',m,e.message);continue;} }
+ for(const n of t.body){ if(n.type==='VariableDeclaration')n.declarations.forEach(d=>{if(d.id.name)(seen[d.id.name]=seen[d.id.name]||[]).push(m);}); if(n.type==='FunctionDeclaration')(fn[n.id.name]=fn[n.id.name]||[]).push(m); }}
+let bad=0;for(const k in seen)if(new Set(seen[k]).size>1||(fn[k])){bad++;console.log('СОВПАДЕНИЕ',k,seen[k].join(' '),fn[k]||'');}
+console.log('функции, переопределённые не из gfx:');for(const k in fn){const a=fn[k];if(a.length>1&&!/gfx/.test(a[a.length-1]))console.log('  ',k,a.join(' '));}
+console.log('функции, повторно объявленные внутри gfx:');for(const k in fn){const a=fn[k].filter(x=>/gfx/.test(x));if(a.length>1)console.log('  ',k,a.join(' '));}
+console.log('совпадений переменных:',bad);

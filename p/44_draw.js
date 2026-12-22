@@ -11,7 +11,7 @@ function camPad(){
 function camFor(sc){
   var wp=sc.w*TS(), hp=sc.h*TS(), cpx=P.x, cpy=P.y, l=0, b=0; if(ANIM){ cpx=8*T; cpy=9*T; }
   if(P.sc==='factory'){ var q=camPad(); l=q.l?Math.max(0,q.l-FT+4):0; b=q.b?Math.max(0,q.b-FT+4):0; }
-  camX=wp+l<=VW?-Math.max(l,Math.round((VW-wp)/2)):Math.max(-l,Math.min(wp-VW,Math.round(cpx-(VW+l)/2)));
+  camX=wp+l<=VW?-Math.max(l,Math.round((VW-wp)/2)):Math.max(-l,Math.min(wp-VW+(P.sc==='factory'?20:0),Math.round(cpx-(VW+l)/2)));
   camY=hp+b<=VH?-Math.max(0,Math.round((VH-b-hp)/2)):Math.max(0,Math.min(hp-VH+b+(DLG==='npc'?38:0),Math.round(cpy-12-(VH-b)/2+(DLG==='npc'?38:0))));
 }
 function drawRiverWheels(t){
