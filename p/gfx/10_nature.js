@@ -175,6 +175,7 @@ var NAT_PROP={'0,10':1,'1,10':1,'1,11':1,'1,12':1,'1,13':1,'1,14':1,'2,14':1};
 function natPick(tr,sc){ var x=tr.x,y=tr.y,a=ph(x,y,301),b=ph(x,y,302),z=natN(x*16,y*16,75,303); if(NAT_PROP[x+','+y])return null;
   if(sc.base[y*sc.w+x]===2&&x<sc.w-1)return y<2?(x===53?['rock',0,'',7]:x===54&&y===0?['reeds',0,'',7]:null):(y===sc.h-2&&x===54)?null:['reeds',b<0.5?0:1,'',7];
   if(y>=sc.h-2){ if(y===sc.h-2||(x<2&&y<sc.h-1))return a<0.5?['bush',b<0.4?0:b<0.7?1:2,'',12]:a<0.62?['bush',0,'r',12]:a<0.74?['bush',2,'y',12]:a<0.84?['bush',1,'w',12]:a<0.93?['stump',b<0.5?0:1,'',9]:['pineS',1,'',9]; return a<0.3?['apple',b<0.5?0:1,'g',13]:a<0.45?['apple',0,'b',13]:a<0.72?['pineS',b<0.5?0:1,'',9]:['bush',b<0.5?0:1,b>0.7?'b':'',12]; }
+  if(tr.b)return ['bush',b<0.4?0:b<0.7?1:2,a<0.2?'r':a<0.4?'y':a<0.55?'w':'',12];
   if(y>1&&x>1)return a<0.36?['oak',Math.floor(b*4),'',17]:a<0.5?['oak',Math.floor(b*4),'l',17]:a<0.68?['birch',b<0.5?0:1,'',12]:a<0.86?['apple',b<0.5?0:1,'',13]:['pine',Math.floor(b*4),'',14];
   if(x===sc.w-1)return ['birch',b<0.5?0:1,'',12];
   if(x===1&&y>22&&y<30)return ['bush',b<0.4?0:b<0.7?1:2,a<0.3?'b':a<0.5?'r':'',11];

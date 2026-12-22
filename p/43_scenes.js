@@ -24,7 +24,7 @@ function buildVillage(){
   /* south lane: school, doctor, Graves, butcher */
   rb(6,42,39,42,1);
   rs(4,14,8,18,'cafe'); rs(11,13,14,16,'H1'); rs(16,13,19,16,'H2'); rs(11,19,14,22,'H3'); rs(16,19,19,22,'H4');
-  rs(3,24,6,27,'SC'); rs(11,24,14,27,'DR'); rs(15,24,21,27,'RF'); rs(24,24,27,27,'MT'); rs(32,19,35,22,'WK'); rs(35,6,35,7,'river'); rs(2,19,4,22,'club');
+  rs(2,24,7,27,'SC'); rs(10,24,15,27,'DR'); rs(15,24,21,27,'RF'); rs(24,24,27,27,'MT'); rs(32,19,35,22,'WK'); rs(35,6,35,7,'river'); rs(1,19,5,22,'club');
   var px=VL.past[0],py=VL.past[1],fx,fy,x,y;
   rb(28+px,24+py,35+px,28+py,0);
   for(fx=28;fx<=35;fx++){ if(fx!==30)rs(fx,24,fx,24,'past'); rs(fx,28,fx,28,'past'); } rs(28,24,28,28,'past'); rs(35,24,35,28,'past'); rs(33,25,34,26,'past');
@@ -34,9 +34,20 @@ function buildVillage(){
   /* roofs rise above their plots: keep two more rows behind a house clear */
   for(y=2;y<h-2;y++)for(x=2;x<w-1;x++)if(sol[y*w+x]&&!base[y*w+x]&&y>2)res[(y-2)*w+x]=1;
   var trees=[];
-  function tree(x,y){ if(sol[y*w+x])return; trees.push({x:x,y:y,k:H(x,y,51)}); sol[y*w+x]=1; }
-  /* a few groves on the commons instead of an even sprinkle */
-  [[39,29],[41,30],[43,29],[40,32],[38,31],[22,20],[23,28],[10,20],[3,20],[16,28],[10,38],[23,38],[42,37],[21,8],[40,7],[12,7],[38,20],[32,20],[32,29],[33,37],[3,36],[24,32]].forEach(function(q){ if(!res[q[1]*w+q[0]])tree(q[0],q[1]); });
+  function tree(x,y,b){ if(sol[y*w+x])return; trees.push({x:x,y:y,k:H(x,y,51),b:b}); sol[y*w+x]=1; }
+  var bld=new Uint8Array(sol);
+  /* a crown is three tiles tall: it must not hide a door, a facade or people on a lane right behind it */
+  function clear(x,y,up){ if((x>=49&&y>=5&&y<=14)||(x<=5&&y>=8&&y<=15)||x<2||y<4||x>w-5||y>h-3||res[y*w+x]||sol[y*w+x])return false;
+    for(var a=-1;a<=1;a++)for(var b=1;b<=up;b++){ var k=(y-b)*w+x+a; if(bld[k]||(base[k]===1&&a===0)||base[k]===3)return false; } return true; }
+  function near(x,y,d){ return trees.some(function(q){ return Math.abs(q.x-x)<=d&&Math.abs(q.y-y)<=d; }); }
+  /* groves on the commons */
+  [[39,29],[41,30],[43,29],[40,32],[38,31],[44,31]].forEach(function(q){ if(clear(q[0],q[1],2))tree(q[0],q[1]); });
+  /* then trees all over the town, in a loose random order, never closer than two tiles */
+  var spots=[]; for(y=4;y<h-2;y++)for(x=2;x<w-4;x++)if(clear(x,y,3))spots.push([H(x,y,61),x,y]); spots.sort(function(a,b){return a[0]-b[0];});
+  spots.forEach(function(q){ if(!near(q[1],q[2],H(q[1],q[2],62)<0.35?1:2))tree(q[1],q[2]); });
+  /* low bushes where a tree would be in the way */
+  spots=[]; for(y=4;y<h-2;y++)for(x=2;x<w-4;x++)if(clear(x,y,0))spots.push([H(x,y,63),x,y]); spots.sort(function(a,b){return a[0]-b[0];});
+  spots.forEach(function(q){ if(q[0]<0.45&&!near(q[1],q[2],2))tree(q[1],q[2],1); });
   for(y=0;y<h;y++)for(x=0;x<w;x++){
     var edge=(y<2||y>=h-2||x<2), r=H(x,y,50); if(!edge)continue;
     if(base[y*w+x]===1)continue; if(r<0.8)tree(x,y);

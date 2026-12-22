@@ -12,7 +12,7 @@ function drawBuildings(dr,t){
   if(!S.rep.fence&&!ANIM){ dr.push({y:gy+14,f:function(){ spr('h_fence',(hx-1)*T-2,gy+14,0); }}); dr.push({y:gy+17,f:function(){ spr('h_fence',(hx+3)*T+10,gy+17,1); }}); }
   add(vy('shop',8),function(){ drawShop(vx('shop',10),vy('shop',3),t); });
   add(vy('cafe',19),function(){ drawCafe(vx('cafe',4),vy('cafe',14),t); });
-  add(vy('club',23),function(){ drawClub(vx('club',2),vy('club',19),t); });
+  add(vy('club',23),function(){ drawClub(vx('club',1),vy('club',19),t); });
   add(vy('office',8),function(){ hPut('h_office',vx('office',27),vy('office',3),5,hEve('OF',2)?'lit':'',[16,-107],t,56); });
   var mx=vx('mill',24), my=vy('mill',14);
   if(S.hall)add(my+5,function(){ drawFactoryBld(mx,my,8,5,4,t); drawRiverWheels(t); });
@@ -20,8 +20,8 @@ function drawBuildings(dr,t){
   drawNewBuildings(dr,t);
 }
 function drawNewBuildings(dr,t){
-  [['H1',11,13,'h_h1',[10,-77]],['H2',16,13,'h_h2',[6,-88]],['H3',11,19,'h_h3',null],['H4',16,19,'h_h4',[51,-89]],['SC',3,24,'h_school',null],['DR',11,24,'h_doctor',null],['MT',24,24,'h_butcher',[54,-89]],['WK',32,19,'h_wheel',null]].forEach(function(h,i){
-    var x=vx(h[0],h[1]), y=vy(h[0],h[2]); dr.push({y:(y+4)*T,f:function(){ hPut(h[3],x,y,4,hEve(h[0],i)?'lit':'',h[4],t,24); }}); });
+  [['H1',11,13,'h_h1',[10,-77]],['H2',16,13,'h_h2',[6,-88]],['H3',11,19,'h_h3',null],['H4',16,19,'h_h4',[51,-89]],['SC',2,24,'h_school',null,40],['DR',10,24,'h_doctor',null,40],['MT',24,24,'h_butcher',[54,-89]],['WK',32,19,'h_wheel',null]].forEach(function(h,i){
+    var x=vx(h[0],h[1]), y=vy(h[0],h[2]); dr.push({y:(y+4)*T,f:function(){ hPut(h[3],x,y,4,hEve(h[0],i)?'lit':'',h[4],t,h[5]||24); }}); });
   drawRivalFactory(dr,t);
 }
 function drawRivalFactory(dr,t){
