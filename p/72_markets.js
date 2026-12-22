@@ -41,8 +41,10 @@ function mkAutoShip(p,avail){ var m=mkS(), cs=Object.keys(MKC).filter(function(c
   var fight=cs.filter(function(c){ return !m.bought[c]&&compVol(c)>0; }).sort(function(a,b){ return (m.vol[b]||0)/compVol(b)-(m.vol[a]||0)/compVol(a); });
   fight.slice(0,1).forEach(function(c){ if(sent>=avail)return; var oth=p==='yarn'?'cloth':'yarn', need=Math.min(MKC[c].D[p],Math.max(0,compVol(c)*1.08+4-Math.min(MKC[c].D[oth],(m.vol[c]||0)*0)) ), room=Math.max(0,Math.ceil(need*(mkDays(c)+1))-pend(c)); var n=Math.min(Math.floor(avail*0.6),room); if(n>0)sent+=mkShip(c,p,n,true); });
   /* 2) the rest by demand, as before */
-  var left=avail-sent; if(left>0){ var tot=cs.reduce(function(a,c){ return a+MKC[c].D[p]; },0), s2=0;
-    cs.forEach(function(c,i){ var n=i===cs.length-1?left-s2:Math.floor(left*MKC[c].D[p]/tot); s2+=n; if(n>0)sent+=mkShip(c,p,n,true); }); }
+  /*    never more than a city can sell before the next load arrives; the rest stays at home */
+  var left=avail-sent; if(left>0){ var tot=cs.reduce(function(a,c){ return a+MKC[c].D[p]; },0), room=function(c){ return Math.max(0,MKC[c].D[p]*(mkDays(c)+1)-pend(c)); };
+    cs.forEach(function(c){ var n=Math.min(Math.floor(left*MKC[c].D[p]/tot),room(c)); if(n>0)sent+=mkShip(c,p,n,true); });
+    cs.forEach(function(c){ var n=Math.min(avail-sent,room(c)); if(n>0)sent+=mkShip(c,p,n,true); }); }
   return sent; }
 /* nightly: arrivals, agent sales, fees, shares */
 function mkDay(ds){ var m=mkS(), rev=0; m.last={};

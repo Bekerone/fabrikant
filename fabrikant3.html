@@ -1224,10 +1224,12 @@ function loanT(){ return LOANS[S.loanT||0]||LOANS[0]; }
 function loanRate(){ return loanT().r/100*(1-bonus('intD'))*(1-skv('int')); }
 function loanLeft(){ if(S.loan<=0.005)return null; if(S.loanDay==null||S.loanDay<0)S.loanDay=S.day; return S.loanDay+loanT().days-S.day; }
 function loanOverdue(){ var l=loanLeft(); return l!==null&&l<=0; }
+/* overdue loan: the bank keeps 15% of every sale */
+function loanCut(earn){ if(earn<=0||!loanOverdue())return 0; var cut=Math.min(earn*0.15,S.loan); S.loan-=cut; S.money-=cut; if(S.loan<0.01){ S.loan=0; S.loanDay=-1; } return cut; }
 function endDay(){
   var ds=S.ds, wages=mgrDay(); S.workers.forEach(function(w){if(w.home){w.energy=100;return;} wages+=w.wage*(1-bonus('wageD')-(skHas('k6')?0.10:0));w.energy=Math.min(100,w.energy+60);});
   var oldP={wool:S.mwool,yarn:mprice('yarn'),cloth:mprice('cloth')};
-  var interest=S.loan*loanRate(); S.money-=wages+interest; ds.exp.wages=wages; ds.exp.interest=interest;
+  var interest=S.loan*loanRate(); S.money-=wages+interest; ds.exp.wages=(ds.exp.wages||0)+wages; ds.exp.interest=interest;
   fineClamp(); mkDay(ds); if(S.wbill){ S.money-=S.wbill; S.wbill=0; } { var nst=0; var cst=function(c){ if(c.type==='wheel'&&c.v==='steam')nst++; }; forCells(cst); withOther(function(){ forCells(cst); }); if(nst){ var coal=nst*8; S.money-=coal; ds.exp.trade=(ds.exp.trade||0)+coal; } }
   if(!S.rep.roof){ var sy=Math.ceil(S.stock.yarn*0.08), sc2=Math.ceil(S.stock.cloth*0.08); if(sy+sc2>0){S.stock.yarn-=sy;S.stock.cloth-=sc2;note('Дождь протёк сквозь крышу: испорчено пряжи '+sy+', ткани '+sc2+'.');} }
   { var gw=bonus('woolG'); if(gw>0){ S.wool+=gw; note('Анна принесла шерсти: '+gw+'.'); } }
@@ -3542,13 +3544,14 @@ function ordAccept(id){
 function ordFind(id){ return ordS().act.filter(function(f){return f.id===id;})[0]; }
 function ordDeliver(id,part){
   var o=ordS(), f=ordFind(id); if(!f)return; var have=S.stock[f.item];
+  if(part&&have>=f.n)part=false;
   if(!part){
-    if(have<f.n)return; S.stock[f.item]-=f.n; S.money+=f.pay; S.ds.rev[f.item]+=f.pay;
+    if(have<f.n)return; S.stock[f.item]-=f.n; S.money+=f.pay; S.ds.rev[f.item]+=f.pay; loanCut(f.pay);
     o.trust[f.who]=Math.min(10,trustPts(f.who)+1); o.done++; o.act=o.act.filter(function(x){return x!==f;});
     note(T2('Заказ выполнен: '+npcName(f.who)+', получено '+fmt(f.pay)+'.','Order done: '+npcName(f.who)+', received '+fmt(f.pay)+'.'));
     if(f.big)skAward('ord',1,T2('Крупный контракт','Large contract')); else if(o.done%4===0)skAward('ord',1,T2('Четыре заказа выполнено','Four orders completed'));
   } else {
-    if(have<1||S.day<f.due-0&&false)return; var k=have, p=Math.round(k*f.pay/f.n*0.7*10)/10; S.stock[f.item]-=k; S.money+=p; S.ds.rev[f.item]+=p; o.act=o.act.filter(function(x){return x!==f;});
+    if(have<1||S.day<f.due-0&&false)return; var k=have, p=Math.round(k*f.pay/f.n*0.7*10)/10; S.stock[f.item]-=k; S.money+=p; S.ds.rev[f.item]+=p; loanCut(p); o.act=o.act.filter(function(x){return x!==f;});
     note(T2('Частичная сдача: '+npcName(f.who)+', '+k+' из '+f.n+', получено '+fmt(p)+'.','Partial delivery: '+npcName(f.who)+', '+k+' of '+f.n+', received '+fmt(p)+'.'));
   }
   save(); renderDlg();
@@ -3634,9 +3637,9 @@ function skipEffG(){ return calS().mgrG?CALK.effM:CALK.eff; }
 function repairCost(){ return CALK.repair*machN(); }
 /* ----- skipping ----- */
 function ordReserve(p){ var n=0; ordS().act.forEach(function(f){ if(f.item===p)n+=f.n; }); var v=invVisitor(); if(v&&p==='yarn'&&v.fee&&v.fee.yarn&&invS(v.id).q<3)n+=v.fee.yarn; return n; }
-function skipSell(local){ if(local===undefined)local=true; var auto=mkAutoOn(); ['yarn','cloth'].forEach(function(p){ var wk=S.whk&&S.whk[p]||0; if(wk>S.stock[p]){ wk=Math.max(0,Math.floor(S.stock[p])); S.whk[p]=wk; } var n=Math.max(0,Math.floor(S.stock[p])-Math.max(ordReserve(p),wk)); if(n<=0)return;
-  if(auto){ var cap=local?Math.max(0,MKC.vil.D[p]-S.ds.sold[p]):0, k=Math.min(n,cap); if(k>0)sellGoods(p,k); n-=k; if(n>0)mkAutoShip(p,n); }
-  else if(local)sellGoods(p,n); }); }
+function skipSell(local){ if(local===undefined)local=true; var auto=mkAutoOn(), sell=function(p,k){ var m0=S.money; sellGoods(p,k); loanCut(S.money-m0); }; ['yarn','cloth'].forEach(function(p){ var wk=S.whk&&S.whk[p]||0; if(wk>S.stock[p]){ wk=Math.max(0,Math.floor(S.stock[p])); S.whk[p]=wk; } var n=Math.max(0,Math.floor(S.stock[p])-Math.max(ordReserve(p),wk)); if(n<=0)return;
+  if(auto){ var cap=local?Math.max(0,MKC.vil.D[p]-S.ds.sold[p]):0, k=Math.min(n,cap); if(k>0)sell(p,k); n-=k; if(n>0)n-=mkAutoShip(p,n); if(local&&n>0)sell(p,n); }
+  else if(local)sell(p,n); }); }
 function skipWhy(n){
   var c=calS();
   if(c.ev)return T2('Сначала решите, что делать с событием.','First decide what to do about the event.');
@@ -4172,8 +4175,10 @@ function mkAutoShip(p,avail){ var m=mkS(), cs=Object.keys(MKC).filter(function(c
   var fight=cs.filter(function(c){ return !m.bought[c]&&compVol(c)>0; }).sort(function(a,b){ return (m.vol[b]||0)/compVol(b)-(m.vol[a]||0)/compVol(a); });
   fight.slice(0,1).forEach(function(c){ if(sent>=avail)return; var oth=p==='yarn'?'cloth':'yarn', need=Math.min(MKC[c].D[p],Math.max(0,compVol(c)*1.08+4-Math.min(MKC[c].D[oth],(m.vol[c]||0)*0)) ), room=Math.max(0,Math.ceil(need*(mkDays(c)+1))-pend(c)); var n=Math.min(Math.floor(avail*0.6),room); if(n>0)sent+=mkShip(c,p,n,true); });
   /* 2) the rest by demand, as before */
-  var left=avail-sent; if(left>0){ var tot=cs.reduce(function(a,c){ return a+MKC[c].D[p]; },0), s2=0;
-    cs.forEach(function(c,i){ var n=i===cs.length-1?left-s2:Math.floor(left*MKC[c].D[p]/tot); s2+=n; if(n>0)sent+=mkShip(c,p,n,true); }); }
+  /*    never more than a city can sell before the next load arrives; the rest stays at home */
+  var left=avail-sent; if(left>0){ var tot=cs.reduce(function(a,c){ return a+MKC[c].D[p]; },0), room=function(c){ return Math.max(0,MKC[c].D[p]*(mkDays(c)+1)-pend(c)); };
+    cs.forEach(function(c){ var n=Math.min(Math.floor(left*MKC[c].D[p]/tot),room(c)); if(n>0)sent+=mkShip(c,p,n,true); });
+    cs.forEach(function(c){ var n=Math.min(avail-sent,room(c)); if(n>0)sent+=mkShip(c,p,n,true); }); }
   return sent; }
 /* nightly: arrivals, agent sales, fees, shares */
 function mkDay(ds){ var m=mkS(), rev=0; m.last={};
@@ -4889,7 +4894,7 @@ document.addEventListener('click',function(e){
     case 'speed': S.speed=+d.v; break;
     case 'qty': var cur=UIQ[d.p], mx=maxQ(d.p); UIQ[d.p]=d.d==='max'?mx:Math.max(0,Math.min(mx,cur+(+d.d))); break;
     case 'buy': var n=UIQ.wool, cst=n*WP(); if(n>=1&&S.money>=cst){spend(cst,'wool');S.wool+=n;say('Куплено шерсти: '+n+'.');clampQ('wool');} break;
-    case 'sell': var sn=UIQ[d.p]; if(sn>=1&&sn<=S.stock[d.p]){var earn=sellTotal(d.p,sn), od=loanOverdue(); sellGoods(d.p,sn); sfx('coin'); var cut=0; if(od){cut=Math.min(earn*0.15,S.loan); S.loan-=cut; S.money-=cut; if(S.loan<0.01){S.loan=0;S.loanDay=-1;}} say('Продано: '+sn+' шт. за '+fmt(earn)+'.'+(cut>0?' Банк забрал '+fmt(cut)+' в счёт долга.':'')); clampQ(d.p);} break;
+    case 'sell': var sn=UIQ[d.p]; if(sn>=1&&sn<=S.stock[d.p]){var earn=sellTotal(d.p,sn); sellGoods(d.p,sn); sfx('coin'); var cut=loanCut(earn); say('Продано: '+sn+' шт. за '+fmt(earn)+'.'+(cut>0?' Банк забрал '+fmt(cut)+' в счёт долга.':'')); clampQ(d.p);} break;
     case 'gsel': GSEL=d.k; break;
     case 'guide': openDlg('guide'); return;
     case 'ad': spend(adCost(),'build'); S.ad++; note('Объявление в газете. Цены на товар выросли.'); break;
@@ -9329,7 +9334,7 @@ function frame(now){
 requestAnimationFrame(frame);
 window.__fab={mapShot:function(n,t){ var sc=getScene(n), c=document.createElement('canvas'), o=[ctx,camX,camY,VW,VH,P.sc]; c.width=sc.w*(n==='factory'?FT:T); c.height=sc.h*(n==='factory'?FT:T); ctx=c.getContext('2d'); ctx.imageSmoothingEnabled=false; camX=0; camY=0; VW=c.width; VH=c.height; P.sc=n;
   try{ if(n==='village')drawVillage(sc,t||1); else if(n==='home')drawHome(sc,t||1); else if(n==='yard')drawYard(sc,t||1); else if(n==='casino')drawCasino(sc,t||1); else drawFactory(sc,t||1); } finally{ ctx=o[0]; camX=o[1]; camY=o[2]; VW=o[3]; VH=o[4]; P.sc=o[5]; } return c.toDataURL(); },
-INV:INV,MKK:MKK,skipWhy:skipWhy,mgrCard:mgrCard,calLim:calLim,machN:machN,gravesMachN:gravesMachN,place:place,tx:tx,CAS:function(){return CAS;},casStart:casStart,casAct:casAct,casEnter:casEnter,casOpen:casOpen,raceTick:raceTick,diceEnd:diceEnd,getScene:getScene,loanBest:loanBest,LOANS:LOANS,wCredit:wCredit,taxDay:taxDay,TAX:TAX,bkEntry:bkEntry,hwTick:hwTick,hwState:hwState,woolEraK:woolEraK,upkeepDay:upkeepDay,fabCap:fabCap,HWON:HWON,lastSum:function(){return LASTSUM;},gSwap:gSwap,withOther:withOther,applyWarp:applyWarp,dims:dims,LANDC:LANDC,skipSell:function(){skipSell();},setLand:function(){S.land=2;S.hall=1;ensureGrid();},invVisitor:function(){return invVisitor();},invTalk:function(){invTalk();},invRivMul:function(){return invRivMul();},evForce:function(i){evForce(i);},evPick:function(i,w){evPick(i,w);},evBuild:function(w){return evBuild(w);},get LS(){return LASTSUM;},diarySkip:function(n){diarySkip(n);},calS:function(){return calS();},skipWhy:function(n){return skipWhy(n);},machN:function(){return machN();},ordS:function(){return ordS();},ordNewDay:function(){ordNewDay();},ordDay:function(){ordDay();},ordAccept:function(i){ordAccept(i);},ordDeliver:function(i,p){ordDeliver(i,p);},crsTake:function(k){crsTake(k);},crsPrice:function(k){return crsPrice(k);},crsWhy:function(k){return crsWhy(k);},rivalDay:function(r){rivalDay(r);},rivalEvent:function(){rivalEvent();},rivalBuy:function(){rivalBuy();},loveMorning:function(){loveMorning();},get S(){return S;},get P(){return P;},step:step,place:place,startSpin:startSpin,startWeave:startWeave,spinPress:spinPress,weaveKey:weaveKey,
+INV:INV,endDay:endDay,MKK:MKK,skipWhy:skipWhy,mgrCard:mgrCard,calLim:calLim,machN:machN,gravesMachN:gravesMachN,place:place,tx:tx,CAS:function(){return CAS;},casStart:casStart,casAct:casAct,casEnter:casEnter,casOpen:casOpen,raceTick:raceTick,diceEnd:diceEnd,getScene:getScene,loanBest:loanBest,LOANS:LOANS,wCredit:wCredit,taxDay:taxDay,TAX:TAX,bkEntry:bkEntry,hwTick:hwTick,hwState:hwState,woolEraK:woolEraK,upkeepDay:upkeepDay,fabCap:fabCap,HWON:HWON,lastSum:function(){return LASTSUM;},gSwap:gSwap,withOther:withOther,applyWarp:applyWarp,dims:dims,LANDC:LANDC,skipSell:function(){skipSell();},setLand:function(){S.land=2;S.hall=1;ensureGrid();},invVisitor:function(){return invVisitor();},invTalk:function(){invTalk();},invRivMul:function(){return invRivMul();},evForce:function(i){evForce(i);},evPick:function(i,w){evPick(i,w);},evBuild:function(w){return evBuild(w);},get LS(){return LASTSUM;},diarySkip:function(n){diarySkip(n);},calS:function(){return calS();},skipWhy:function(n){return skipWhy(n);},machN:function(){return machN();},ordS:function(){return ordS();},ordNewDay:function(){ordNewDay();},ordDay:function(){ordDay();},ordAccept:function(i){ordAccept(i);},ordDeliver:function(i,p){ordDeliver(i,p);},crsTake:function(k){crsTake(k);},crsPrice:function(k){return crsPrice(k);},crsWhy:function(k){return crsWhy(k);},rivalDay:function(r){rivalDay(r);},rivalEvent:function(){rivalEvent();},rivalBuy:function(){rivalBuy();},loveMorning:function(){loveMorning();},get S(){return S;},get P(){return P;},step:step,place:place,startSpin:startSpin,startWeave:startWeave,spinPress:spinPress,weaveKey:weaveKey,
   SND:SND,MUS:MUS,startSpin:startSpin,startWeave:startWeave,startShear:startShear,weaveKey:weaveKey,get M(){return M;},get MODE(){return MODE;},openDlg:openDlg,tp:function(sc,x,y){P.sc=sc;P.x=x;P.y=y;renderTools();},press:pressAct,getScene:getScene,openNpc:openNpc,get NPCS(){return NPCS;},eatFood:eatFood,enMax:enMax,nightLock:nightLock,mkBuyPrice:mkBuyPrice,compVol:compVol,youVol:youVol,mkShare:mkShare,rivalBuy:rivalBuy,rivalAhead:rivalAhead,rivalPrice:rivalPrice,mkAct:mkAct,mkBuyWhy:mkBuyWhy,mkOpen:mkOpen,invS:invS,invReady:invReady,invStage:invStage,MKC:MKC,mkS:function(){return mkS();},mkDay:function(ds){return mkDay(ds);},mkNat:function(){return mkNat();},mkShip:function(c,p,n){return mkShip(c,p,n);},get camX(){return camX;},get camY(){return camY;},renderTools:renderTools,startSpin:startSpin,startWeave:startWeave,drawSit:drawSit,startOwnShear:startOwnShear,gateOK:gateOK,dockAuto:dockAuto,fedNow:fedNow,goToBed:goToBed,relLevel:relLevel,talkNpc:talkNpc,giveNpc:giveNpc};
 
 })();

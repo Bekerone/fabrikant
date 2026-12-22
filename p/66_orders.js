@@ -45,13 +45,14 @@ function ordAccept(id){
 function ordFind(id){ return ordS().act.filter(function(f){return f.id===id;})[0]; }
 function ordDeliver(id,part){
   var o=ordS(), f=ordFind(id); if(!f)return; var have=S.stock[f.item];
+  if(part&&have>=f.n)part=false;
   if(!part){
-    if(have<f.n)return; S.stock[f.item]-=f.n; S.money+=f.pay; S.ds.rev[f.item]+=f.pay;
+    if(have<f.n)return; S.stock[f.item]-=f.n; S.money+=f.pay; S.ds.rev[f.item]+=f.pay; loanCut(f.pay);
     o.trust[f.who]=Math.min(10,trustPts(f.who)+1); o.done++; o.act=o.act.filter(function(x){return x!==f;});
     note(T2('Заказ выполнен: '+npcName(f.who)+', получено '+fmt(f.pay)+'.','Order done: '+npcName(f.who)+', received '+fmt(f.pay)+'.'));
     if(f.big)skAward('ord',1,T2('Крупный контракт','Large contract')); else if(o.done%4===0)skAward('ord',1,T2('Четыре заказа выполнено','Four orders completed'));
   } else {
-    if(have<1||S.day<f.due-0&&false)return; var k=have, p=Math.round(k*f.pay/f.n*0.7*10)/10; S.stock[f.item]-=k; S.money+=p; S.ds.rev[f.item]+=p; o.act=o.act.filter(function(x){return x!==f;});
+    if(have<1||S.day<f.due-0&&false)return; var k=have, p=Math.round(k*f.pay/f.n*0.7*10)/10; S.stock[f.item]-=k; S.money+=p; S.ds.rev[f.item]+=p; loanCut(p); o.act=o.act.filter(function(x){return x!==f;});
     note(T2('Частичная сдача: '+npcName(f.who)+', '+k+' из '+f.n+', получено '+fmt(p)+'.','Partial delivery: '+npcName(f.who)+', '+k+' of '+f.n+', received '+fmt(p)+'.'));
   }
   save(); renderDlg();

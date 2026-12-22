@@ -20,9 +20,9 @@ function skipEffG(){ return calS().mgrG?CALK.effM:CALK.eff; }
 function repairCost(){ return CALK.repair*machN(); }
 /* ----- skipping ----- */
 function ordReserve(p){ var n=0; ordS().act.forEach(function(f){ if(f.item===p)n+=f.n; }); var v=invVisitor(); if(v&&p==='yarn'&&v.fee&&v.fee.yarn&&invS(v.id).q<3)n+=v.fee.yarn; return n; }
-function skipSell(local){ if(local===undefined)local=true; var auto=mkAutoOn(); ['yarn','cloth'].forEach(function(p){ var wk=S.whk&&S.whk[p]||0; if(wk>S.stock[p]){ wk=Math.max(0,Math.floor(S.stock[p])); S.whk[p]=wk; } var n=Math.max(0,Math.floor(S.stock[p])-Math.max(ordReserve(p),wk)); if(n<=0)return;
-  if(auto){ var cap=local?Math.max(0,MKC.vil.D[p]-S.ds.sold[p]):0, k=Math.min(n,cap); if(k>0)sellGoods(p,k); n-=k; if(n>0)mkAutoShip(p,n); }
-  else if(local)sellGoods(p,n); }); }
+function skipSell(local){ if(local===undefined)local=true; var auto=mkAutoOn(), sell=function(p,k){ var m0=S.money; sellGoods(p,k); loanCut(S.money-m0); }; ['yarn','cloth'].forEach(function(p){ var wk=S.whk&&S.whk[p]||0; if(wk>S.stock[p]){ wk=Math.max(0,Math.floor(S.stock[p])); S.whk[p]=wk; } var n=Math.max(0,Math.floor(S.stock[p])-Math.max(ordReserve(p),wk)); if(n<=0)return;
+  if(auto){ var cap=local?Math.max(0,MKC.vil.D[p]-S.ds.sold[p]):0, k=Math.min(n,cap); if(k>0)sell(p,k); n-=k; if(n>0)n-=mkAutoShip(p,n); if(local&&n>0)sell(p,n); }
+  else if(local)sell(p,n); }); }
 function skipWhy(n){
   var c=calS();
   if(c.ev)return T2('Сначала решите, что делать с событием.','First decide what to do about the event.');

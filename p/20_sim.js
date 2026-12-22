@@ -97,10 +97,12 @@ function loanT(){ return LOANS[S.loanT||0]||LOANS[0]; }
 function loanRate(){ return loanT().r/100*(1-bonus('intD'))*(1-skv('int')); }
 function loanLeft(){ if(S.loan<=0.005)return null; if(S.loanDay==null||S.loanDay<0)S.loanDay=S.day; return S.loanDay+loanT().days-S.day; }
 function loanOverdue(){ var l=loanLeft(); return l!==null&&l<=0; }
+/* overdue loan: the bank keeps 15% of every sale */
+function loanCut(earn){ if(earn<=0||!loanOverdue())return 0; var cut=Math.min(earn*0.15,S.loan); S.loan-=cut; S.money-=cut; if(S.loan<0.01){ S.loan=0; S.loanDay=-1; } return cut; }
 function endDay(){
   var ds=S.ds, wages=mgrDay(); S.workers.forEach(function(w){if(w.home){w.energy=100;return;} wages+=w.wage*(1-bonus('wageD')-(skHas('k6')?0.10:0));w.energy=Math.min(100,w.energy+60);});
   var oldP={wool:S.mwool,yarn:mprice('yarn'),cloth:mprice('cloth')};
-  var interest=S.loan*loanRate(); S.money-=wages+interest; ds.exp.wages=wages; ds.exp.interest=interest;
+  var interest=S.loan*loanRate(); S.money-=wages+interest; ds.exp.wages=(ds.exp.wages||0)+wages; ds.exp.interest=interest;
   fineClamp(); mkDay(ds); if(S.wbill){ S.money-=S.wbill; S.wbill=0; } { var nst=0; var cst=function(c){ if(c.type==='wheel'&&c.v==='steam')nst++; }; forCells(cst); withOther(function(){ forCells(cst); }); if(nst){ var coal=nst*8; S.money-=coal; ds.exp.trade=(ds.exp.trade||0)+coal; } }
   if(!S.rep.roof){ var sy=Math.ceil(S.stock.yarn*0.08), sc2=Math.ceil(S.stock.cloth*0.08); if(sy+sc2>0){S.stock.yarn-=sy;S.stock.cloth-=sc2;note('Дождь протёк сквозь крышу: испорчено пряжи '+sy+', ткани '+sc2+'.');} }
   { var gw=bonus('woolG'); if(gw>0){ S.wool+=gw; note('Анна принесла шерсти: '+gw+'.'); } }

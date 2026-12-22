@@ -130,7 +130,7 @@ document.addEventListener('click',function(e){
     case 'speed': S.speed=+d.v; break;
     case 'qty': var cur=UIQ[d.p], mx=maxQ(d.p); UIQ[d.p]=d.d==='max'?mx:Math.max(0,Math.min(mx,cur+(+d.d))); break;
     case 'buy': var n=UIQ.wool, cst=n*WP(); if(n>=1&&S.money>=cst){spend(cst,'wool');S.wool+=n;say('Куплено шерсти: '+n+'.');clampQ('wool');} break;
-    case 'sell': var sn=UIQ[d.p]; if(sn>=1&&sn<=S.stock[d.p]){var earn=sellTotal(d.p,sn), od=loanOverdue(); sellGoods(d.p,sn); sfx('coin'); var cut=0; if(od){cut=Math.min(earn*0.15,S.loan); S.loan-=cut; S.money-=cut; if(S.loan<0.01){S.loan=0;S.loanDay=-1;}} say('Продано: '+sn+' шт. за '+fmt(earn)+'.'+(cut>0?' Банк забрал '+fmt(cut)+' в счёт долга.':'')); clampQ(d.p);} break;
+    case 'sell': var sn=UIQ[d.p]; if(sn>=1&&sn<=S.stock[d.p]){var earn=sellTotal(d.p,sn); sellGoods(d.p,sn); sfx('coin'); var cut=loanCut(earn); say('Продано: '+sn+' шт. за '+fmt(earn)+'.'+(cut>0?' Банк забрал '+fmt(cut)+' в счёт долга.':'')); clampQ(d.p);} break;
     case 'gsel': GSEL=d.k; break;
     case 'guide': openDlg('guide'); return;
     case 'ad': spend(adCost(),'build'); S.ad++; note('Объявление в газете. Цены на товар выросли.'); break;
