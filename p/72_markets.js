@@ -90,7 +90,7 @@ function mkCard(c){ var d=MKC[c], m=mkS(), op=mkOpen(c), sel=MKSEL.c===c, h='<di
   var why=mkBuyWhy(c);
   h+='<div class="mkrow"><span>'+T2('Конкурент','Rival')+'</span><span>'+L2(d.comp)+(m.bought[c]?T2(' · выкуплен',' · bought out'):' · '+Math.round(compVol(c))+' '+T2('шт. в день','pcs a day'))+'</span></div>';
   if(m.bought[c])h+=drHtml('mill',c);
-  if(m.bought[c])h+='<p class="dim">'+T2('Его фабрика теперь ваша: она приносит ','His mill is now yours: it brings in ')+fmt((m.bv[c]||0)*MKK.unitP*MKK.divK)+T2(' в день.',' a day.')+'</p>';
+  if(m.bought[c])h+='<p class="dim">'+T2('Его фабрика теперь ваша: она приносит ','His mill is now yours: it brings in ')+fmt((m.bv[c]||0)*MKK.unitP*MKK.divK*drMul('millK',c))+T2(' в день.',' a day.')+'</p>';
   else if(m.ag[c])h+='<button class="btn" data-act="mkbuy" data-c="'+c+'" data-dis="mkbuy:'+c+'">'+T2('Выкупить','Buy out')+' '+fmt(mkBuyPrice(c))+'</button>'+(why?'<small class="dim"> '+why+'</small>':'');
   if(!m.ag[c])return h+'<p class="dim">'+T2('Чтобы продавать здесь, нужен агент: ','To sell here you need an agent: ')+fmt(d.ag)+T2(' сразу и ',' up front and ')+fmt(d.fee)+T2(' в неделю, берёт ',' a week, takes ')+Math.round(MKK.comm*100)+'%.</p><button class="btn pri" data-act="mkag" data-c="'+c+'" data-dis="mkag:'+c+'">'+T2('Открыть агентство','Open an agency')+' '+fmt(d.ag)+'</button></div>';
   var st=mkCSt(c), tr=m.ship.filter(function(s){ return s.c===c; });
