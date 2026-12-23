@@ -65,7 +65,7 @@ function diarySkip(n){
       if(!acc)acc=open();
       simRest(E,skipEffG()); endDay(); PENDING=false;
       var ds=LASTSUM.ds, rv=ds.rev.yarn+ds.rev.cloth, cut=mgr?rv*CALK.mgrCut:0; if(cut){ S.money-=cut; }
-      acc.days++; done++; acc.rev.yarn+=ds.rev.yarn; acc.rev.cloth+=ds.rev.cloth; acc.sold.yarn+=ds.sold.yarn; acc.sold.cloth+=ds.sold.cloth; acc.wool+=ds.exp.wool; acc.wages+=ds.exp.wages; acc.interest+=ds.exp.interest; acc.cut+=cut; acc.mk+=ds.mk||0; acc.div+=ds.div||0; acc.oth+=(ds.exp.trade||0)+(ds.exp.upk||0); acc.tax+=ds.exp.tax||0; acc.build+=ds.exp.build||0;
+      acc.days++; done++; acc.rev.yarn+=ds.rev.yarn; acc.rev.cloth+=ds.rev.cloth; acc.sold.yarn+=ds.sold.yarn; acc.sold.cloth+=ds.sold.cloth; acc.wool+=ds.exp.wool; acc.wages+=ds.exp.wages; acc.interest+=ds.exp.interest; acc.cut+=cut; acc.mk+=ds.mk||0; acc.div+=ds.div||0; acc.oth+=(ds.exp.trade||0)+(ds.exp.upk||0)+(ds.exp.idle||0); acc.tax+=ds.exp.tax||0; acc.build+=ds.exp.build||0;
       if(LASTSUM.tomorrow&&acc.ev.indexOf(LASTSUM.tomorrow)<0)acc.ev.push(LASTSUM.tomorrow);
       if(c.newRum&&c.newRum.length){ c.newRum.forEach(function(t){ acc.ev.push('\u261E '+L2(t)); }); c.newRum=[]; }
       if(acc.days>=CAL.wk)close();

@@ -12,5 +12,5 @@ DRM.push({name:'mill',
   mill:function(c){ var lv=miLv(c), s=MILLK.steps[lv], h='<p class="'+(lv<3?'bad':'good')+'" style="margin:2px 0">'+T2('Мануфактура поднята: ','Mill restored: ')+lv+T2(' из 3. ',' of 3. ')+(lv?'':T2('Пока она стоит и ест '+fmt(MILLK.idle)+' в день.','For now it stands idle and costs '+fmt(MILLK.idle)+' a day.'))+'</p>';
     if(s){ var why=miWhy(c); h+='<button class="btn"'+(why?' disabled':'')+' data-act="draft" data-k="mill" data-m="mill" data-c="'+c+'">'+L2(s.n)+' · '+fmt(s.money)+(s.cloth?' + '+s.cloth+' '+T2('ткани','cloth'):'')+'</button>'+(why?'<small class="dim"> '+why+'</small>':''); } return h; },
   act:function(d){ var c=d.c; if(!mkS().bought[c]||miWhy(c))return; var s=MILLK.steps[miLv(c)]; spend(s.money,'build'); S.stock.cloth-=s.cloth; fineClamp(); miS()[c]=miLv(c)+1; },
-  day:function(){ Object.keys(mkS().bought).forEach(function(c){ if(mkS().bought[c]&&!miLv(c)){ S.money-=MILLK.idle; } }); }
+  idle:function(){ return MILLK.idle*Object.keys(mkS().bought).filter(function(c){ return mkS().bought[c]&&!miLv(c); }).length; }
 });

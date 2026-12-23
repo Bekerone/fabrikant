@@ -42,11 +42,11 @@ function work(c,x,y,dt){
   if(!c.busy){
     if(c.out>=d.outCap){c.state='выход забит';return;}
     var nd=needOf(c.type); if(c.inb<nd){c.state='нет сырья';return;}
-    c.inb-=nd; c.busy=true; c.prog=0; c.fnext=c.v==='mule'?1:0; c.pnext=c.v==='jacq'?1:0; if(c.type==='bleach'&&(c.pinb||0)>=nd){ c.pinb-=nd; c.pnext=1; } if(c.type==='loom'||c.type==='bleach'){ var fb=c.finb||0; if(fb>=nd){ c.finb=fb-nd; c.fnext=1; } else c.finb=Math.max(0,fb-nd); }
+    c.inb-=nd; c.busy=true; c.prog=c.prog||0; c.fnext=c.v==='mule'?1:0; c.pnext=c.v==='jacq'?1:0; if(c.type==='bleach'&&(c.pinb||0)>=nd){ c.pinb-=nd; c.pnext=1; } if(c.type==='loom'||c.type==='bleach'){ var fb=c.finb||0; if(fb>=nd){ c.finb=fb-nd; c.fnext=1; } else c.finb=Math.max(0,fb-nd); }
   }
   var eff=(calWm()?calWm().sl:1)*(c.v==='shuttle'?INVK.shuttleLoom:1)*(c.v==='frame'?INVK.frameSpin:1)*(c.v==='mule'?1.2:1)*(c.v==='power'?2:1)*(c.v==='jacq'?0.8:1)*w.speed*(skHas('k6')?1.05:1)*(w.bonusUntil>S.day?1.15:1)*(w.energy<30?0.6:1)*c.pw*(1+0.25*(c.type==='spinner'?S.upS:c.type==='loom'?S.upL:0));
   c.prog+=dt*eff; w.energy=Math.max(0,w.energy-dt*1.1/w.stam/DK*(1-skv('tire'))); c.state='работает';
-  if(c.prog>=d.time){c.busy=false;c.prog=0;c.out++; if(c.fnext)c.fout=(c.fout||0)+1; if(c.pnext)c.pout=(c.pout||0)+1; if(c.type!=='bleach')macMade(w,d.prod,1); c.bonus=(c.bonus||0)+0.2*(c.type==='spinner'?S.upS2:c.type==='loom'?S.upL2:0); if(c.bonus>=0.999){c.bonus-=1;c.out++; if(c.fnext)c.fout=(c.fout||0)+1; if(c.pnext)c.pout=(c.pout||0)+1; macMade(w,d.prod,1);}}
+  if(c.prog>=d.time){c.busy=false;c.prog-=d.time;c.out++; if(c.fnext)c.fout=(c.fout||0)+1; if(c.pnext)c.pout=(c.pout||0)+1; if(c.type!=='bleach')macMade(w,d.prod,1); c.bonus=(c.bonus||0)+0.2*(c.type==='spinner'?S.upS2:c.type==='loom'?S.upL2:0); if(c.bonus>=0.999){c.bonus-=1;c.out++; if(c.fnext)c.fout=(c.fout||0)+1; if(c.pnext)c.pout=(c.pout||0)+1; macMade(w,d.prod,1);}}
 }
 function moveBelts(){
   tick++;
@@ -108,7 +108,8 @@ function endDay(){
   { var gw=bonus('woolG'); if(gw>0){ S.wool+=gw; note('Анна принесла шерсти: '+gw+'.'); } }
   { var up=upkeepDay(); if(up>0){ S.money-=up; ds.exp.upk=up; } }
   { var r0=ds.rev.yarn+ds.rev.cloth+(ds.mk||0)+(ds.div||0), e0=ds.exp.wool+ds.exp.build+ds.exp.wages+ds.exp.interest+(ds.exp.trade||0)+(ds.exp.upk||0); var tx0=taxWeek(r0-e0); if(tx0>0){ S.money-=tx0; ds.exp.tax=tx0; note(T2('Подоходный налог за неделю: '+fmt(tx0)+' (10% прибыли сверх £60).','Weekly income tax: '+fmt(tx0)+' (10% of profit above £60).')); } }
-  var revT=ds.rev.yarn+ds.rev.cloth+(ds.mk||0)+(ds.div||0)+(ds.casW||0), expT=ds.exp.wool+ds.exp.build+ds.exp.wages+ds.exp.interest+(ds.exp.trade||0)+(ds.exp.upk||0)+(ds.exp.tax||0)+(ds.exp.cas||0);
+  { var idl=drSum('idle'); if(idl>0){ S.money-=idl; ds.exp.idle=idl; } }
+  var revT=ds.rev.yarn+ds.rev.cloth+(ds.mk||0)+(ds.div||0)+(ds.casW||0), expT=ds.exp.wool+ds.exp.build+ds.exp.wages+ds.exp.interest+(ds.exp.trade||0)+(ds.exp.upk||0)+(ds.exp.tax||0)+(ds.exp.cas||0)+(ds.exp.idle||0);
   LASTSUM={day:S.day+1,ds:ds,rev:revT,exp:expT,net:revT-expT,money:S.money,news:S.news.slice(),workers:S.workers.length,loan:S.loan};
   LASTSUM.st=buildStats(ds,revT);
   note('Итог дня '+(S.day+1)+': выручка '+fmt(revT)+', расходы '+fmt(expT)+'.');

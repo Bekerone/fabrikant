@@ -1,10 +1,11 @@
 /* ---------- rival: Richard Graves ---------- */
-var RIV={base0:5,baseK:0.9,chase0:1.22,chaseK:0.002,chaseMin:0.88,lag:0.3,buyK:18,divK:0.3,monop:0.12,evP:0.18,evGap:6,evFrom:12};
+var RIV={base0:5,baseK:0.9,chase0:1.22,chaseK:0.002,chaseMin:0.88,lag:0.3,buyK:18,buyDays:30,divK:0.3,monop:0.12,evP:0.18,evGap:6,evFrom:12};
 function T2(ru,en){ return LANG==='en'?en:ru; }
 function rivalOn(){ return !S.riv.bought; }
 function rivalStage(){ var v=S.riv.rev; return v<60?1:v<200?2:3; }
 function rivalWorkers(){ return Math.min(30,Math.round(2+S.riv.rev/12)); }
-function rivalPrice(){ return Math.max(100,Math.round(S.riv.rev*RIV.buyK/10)*10); }
+/* цена выкупа: по лучшей выручке за последние RIV.buyDays дней, чтобы её нельзя было сбить простоем */
+function rivalPrice(){ return Math.max(100,Math.round((S.riv.rh||[]).reduce(function(a,b){ return Math.max(a,b); },S.riv.rev)*RIV.buyK/10)*10); }
 function rivalAhead(){ return S.riv.pa>S.riv.rev||invHas('frame'); }
 function monop(){ return (S.riv&&S.riv.bought?RIV.monop+(skHas('h6')?0.05:0):0)+skv('price'); }
 function rivalWoolMul(){ return S.riv&&S.riv.wU>0&&!S.riv.bought?(skHas('h6')?1.04:1.08):1; }
@@ -18,6 +19,7 @@ function rivalDay(revT){
   var d=S.day+1, base=RIV.base0+d*RIV.baseK, f=Math.max(RIV.chaseMin,RIV.chase0-d*RIV.chaseK), target=Math.max(base,Math.max(r.pa,revT)*f);
   if(r.pa>r.rev)r.hold=(r.hold||0)+1; else r.hold=0;
   target*=invRivMul(); r.rev+=(target-r.rev)*RIV.lag; if(r.rev<base*0.8)r.rev=base*0.8;
+  r.rh=r.rh||[]; r.rh.push(Math.round(r.rev*10)/10); if(r.rh.length>RIV.buyDays)r.rh.shift();
 }
 function rivalEvent(){
   var r=S.riv; if(r.bought||S.day<RIV.evFrom||S.day-r.ev<RIV.evGap||Math.random()>RIV.evP)return;

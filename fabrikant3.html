@@ -1172,11 +1172,11 @@ function work(c,x,y,dt){
   if(!c.busy){
     if(c.out>=d.outCap){c.state='выход забит';return;}
     var nd=needOf(c.type); if(c.inb<nd){c.state='нет сырья';return;}
-    c.inb-=nd; c.busy=true; c.prog=0; c.fnext=c.v==='mule'?1:0; c.pnext=c.v==='jacq'?1:0; if(c.type==='bleach'&&(c.pinb||0)>=nd){ c.pinb-=nd; c.pnext=1; } if(c.type==='loom'||c.type==='bleach'){ var fb=c.finb||0; if(fb>=nd){ c.finb=fb-nd; c.fnext=1; } else c.finb=Math.max(0,fb-nd); }
+    c.inb-=nd; c.busy=true; c.prog=c.prog||0; c.fnext=c.v==='mule'?1:0; c.pnext=c.v==='jacq'?1:0; if(c.type==='bleach'&&(c.pinb||0)>=nd){ c.pinb-=nd; c.pnext=1; } if(c.type==='loom'||c.type==='bleach'){ var fb=c.finb||0; if(fb>=nd){ c.finb=fb-nd; c.fnext=1; } else c.finb=Math.max(0,fb-nd); }
   }
   var eff=(calWm()?calWm().sl:1)*(c.v==='shuttle'?INVK.shuttleLoom:1)*(c.v==='frame'?INVK.frameSpin:1)*(c.v==='mule'?1.2:1)*(c.v==='power'?2:1)*(c.v==='jacq'?0.8:1)*w.speed*(skHas('k6')?1.05:1)*(w.bonusUntil>S.day?1.15:1)*(w.energy<30?0.6:1)*c.pw*(1+0.25*(c.type==='spinner'?S.upS:c.type==='loom'?S.upL:0));
   c.prog+=dt*eff; w.energy=Math.max(0,w.energy-dt*1.1/w.stam/DK*(1-skv('tire'))); c.state='работает';
-  if(c.prog>=d.time){c.busy=false;c.prog=0;c.out++; if(c.fnext)c.fout=(c.fout||0)+1; if(c.pnext)c.pout=(c.pout||0)+1; if(c.type!=='bleach')macMade(w,d.prod,1); c.bonus=(c.bonus||0)+0.2*(c.type==='spinner'?S.upS2:c.type==='loom'?S.upL2:0); if(c.bonus>=0.999){c.bonus-=1;c.out++; if(c.fnext)c.fout=(c.fout||0)+1; if(c.pnext)c.pout=(c.pout||0)+1; macMade(w,d.prod,1);}}
+  if(c.prog>=d.time){c.busy=false;c.prog-=d.time;c.out++; if(c.fnext)c.fout=(c.fout||0)+1; if(c.pnext)c.pout=(c.pout||0)+1; if(c.type!=='bleach')macMade(w,d.prod,1); c.bonus=(c.bonus||0)+0.2*(c.type==='spinner'?S.upS2:c.type==='loom'?S.upL2:0); if(c.bonus>=0.999){c.bonus-=1;c.out++; if(c.fnext)c.fout=(c.fout||0)+1; if(c.pnext)c.pout=(c.pout||0)+1; macMade(w,d.prod,1);}}
 }
 function moveBelts(){
   tick++;
@@ -1238,7 +1238,8 @@ function endDay(){
   { var gw=bonus('woolG'); if(gw>0){ S.wool+=gw; note('Анна принесла шерсти: '+gw+'.'); } }
   { var up=upkeepDay(); if(up>0){ S.money-=up; ds.exp.upk=up; } }
   { var r0=ds.rev.yarn+ds.rev.cloth+(ds.mk||0)+(ds.div||0), e0=ds.exp.wool+ds.exp.build+ds.exp.wages+ds.exp.interest+(ds.exp.trade||0)+(ds.exp.upk||0); var tx0=taxWeek(r0-e0); if(tx0>0){ S.money-=tx0; ds.exp.tax=tx0; note(T2('Подоходный налог за неделю: '+fmt(tx0)+' (10% прибыли сверх £60).','Weekly income tax: '+fmt(tx0)+' (10% of profit above £60).')); } }
-  var revT=ds.rev.yarn+ds.rev.cloth+(ds.mk||0)+(ds.div||0)+(ds.casW||0), expT=ds.exp.wool+ds.exp.build+ds.exp.wages+ds.exp.interest+(ds.exp.trade||0)+(ds.exp.upk||0)+(ds.exp.tax||0)+(ds.exp.cas||0);
+  { var idl=drSum('idle'); if(idl>0){ S.money-=idl; ds.exp.idle=idl; } }
+  var revT=ds.rev.yarn+ds.rev.cloth+(ds.mk||0)+(ds.div||0)+(ds.casW||0), expT=ds.exp.wool+ds.exp.build+ds.exp.wages+ds.exp.interest+(ds.exp.trade||0)+(ds.exp.upk||0)+(ds.exp.tax||0)+(ds.exp.cas||0)+(ds.exp.idle||0);
   LASTSUM={day:S.day+1,ds:ds,rev:revT,exp:expT,net:revT-expT,money:S.money,news:S.news.slice(),workers:S.workers.length,loan:S.loan};
   LASTSUM.st=buildStats(ds,revT);
   note('Итог дня '+(S.day+1)+': выручка '+fmt(revT)+', расходы '+fmt(expT)+'.');
@@ -2227,7 +2228,7 @@ function dSummary(){
   var L=LASTSUM; if(!L)return '<div class="dhead"><h2>Итоги дня</h2><button class="btn" data-act="close">Закрыть</button></div>';
   var d=L.ds, h='<div class="dhead"><h2>Итоги дня '+L.day+'</h2><button class="btn pri" data-act="close">Продолжить</button></div>'+statsHtml(L)+'<div class="grid">';
   h+='<section class="card"><h3>Доходы</h3>'+sumRow('Пряжа, продано '+d.sold.yarn+' шт.',fmt(d.rev.yarn))+sumRow('Ткань, продано '+d.sold.cloth+' шт.',fmt(d.rev.cloth))+(d.mk?sumRow(T2('Продажи агентов в городах','Agents’ sales in the cities'),fmt(d.mk)):'')+(d.div?sumRow(T2('Доход с выкупленных фабрик','Income from mills you bought'),fmt(d.div)):'')+(d.casW?sumRow(T2('Выигрыши в клубе','Winnings at the club'),fmt(d.casW)):'')+sumRow('Всего',fmt(L.rev),'tot')+'</section>';
-  h+='<section class="card"><h3>Расходы</h3>'+sumRow('Шерсть',fmt(d.exp.wool))+sumRow('Покупки и стройка',fmt(d.exp.build))+sumRow('Зарплата ('+L.workers+' чел.)',fmt(d.exp.wages))+sumRow('Проценты по долгу',fmt(d.exp.interest))+(d.exp.trade?sumRow(T2('Торговля и уголь','Trade and coal'),fmt(d.exp.trade)):'')+(d.exp.upk?sumRow(T2('Уход за машинами','Machine upkeep'),fmt(d.exp.upk)):'')+(d.exp.tax?sumRow(T2('Подоходный налог','Income tax'),fmt(d.exp.tax)):'')+(d.exp.cas?sumRow(T2('Проигрыши в клубе','Losses at the club'),fmt(d.exp.cas)):'')+sumRow('Всего',fmt(L.exp),'tot')+'</section>';
+  h+='<section class="card"><h3>Расходы</h3>'+sumRow('Шерсть',fmt(d.exp.wool))+sumRow('Покупки и стройка',fmt(d.exp.build))+sumRow('Зарплата ('+L.workers+' чел.)',fmt(d.exp.wages))+sumRow('Проценты по долгу',fmt(d.exp.interest))+(d.exp.trade?sumRow(T2('Торговля и уголь','Trade and coal'),fmt(d.exp.trade)):'')+(d.exp.upk?sumRow(T2('Уход за машинами','Machine upkeep'),fmt(d.exp.upk)):'')+(d.exp.idle?sumRow(T2('Простой мануфактур','Idle mills'),fmt(d.exp.idle)):'')+(d.exp.tax?sumRow(T2('Подоходный налог','Income tax'),fmt(d.exp.tax)):'')+(d.exp.cas?sumRow(T2('Проигрыши в клубе','Losses at the club'),fmt(d.exp.cas)):'')+sumRow('Всего',fmt(L.exp),'tot')+'</section>';
   h+='<section class="card"><h3>Итог</h3>'+sumRow('Прибыль за день',(L.net>=0?'+':'')+fmt(L.net),L.net>=0?'good':'bad')+sumRow('В кассе',fmt(L.money))+(L.loan>0?sumRow('Долг',fmt(L.loan)):'')+
     sumRow('Произведено пряжи',String(d.made.yarn))+sumRow('Произведено ткани',String(d.made.cloth))+'</section>';
   var pr=L.prices||{wool:[L.wool,L.wool],yarn:[0,0],cloth:[0,0]};
@@ -3322,12 +3323,13 @@ function loveMorning(){
   }
 }
 /* ---------- rival: Richard Graves ---------- */
-var RIV={base0:5,baseK:0.9,chase0:1.22,chaseK:0.002,chaseMin:0.88,lag:0.3,buyK:18,divK:0.3,monop:0.12,evP:0.18,evGap:6,evFrom:12};
+var RIV={base0:5,baseK:0.9,chase0:1.22,chaseK:0.002,chaseMin:0.88,lag:0.3,buyK:18,buyDays:30,divK:0.3,monop:0.12,evP:0.18,evGap:6,evFrom:12};
 function T2(ru,en){ return LANG==='en'?en:ru; }
 function rivalOn(){ return !S.riv.bought; }
 function rivalStage(){ var v=S.riv.rev; return v<60?1:v<200?2:3; }
 function rivalWorkers(){ return Math.min(30,Math.round(2+S.riv.rev/12)); }
-function rivalPrice(){ return Math.max(100,Math.round(S.riv.rev*RIV.buyK/10)*10); }
+/* цена выкупа: по лучшей выручке за последние RIV.buyDays дней, чтобы её нельзя было сбить простоем */
+function rivalPrice(){ return Math.max(100,Math.round((S.riv.rh||[]).reduce(function(a,b){ return Math.max(a,b); },S.riv.rev)*RIV.buyK/10)*10); }
 function rivalAhead(){ return S.riv.pa>S.riv.rev||invHas('frame'); }
 function monop(){ return (S.riv&&S.riv.bought?RIV.monop+(skHas('h6')?0.05:0):0)+skv('price'); }
 function rivalWoolMul(){ return S.riv&&S.riv.wU>0&&!S.riv.bought?(skHas('h6')?1.04:1.08):1; }
@@ -3341,6 +3343,7 @@ function rivalDay(revT){
   var d=S.day+1, base=RIV.base0+d*RIV.baseK, f=Math.max(RIV.chaseMin,RIV.chase0-d*RIV.chaseK), target=Math.max(base,Math.max(r.pa,revT)*f);
   if(r.pa>r.rev)r.hold=(r.hold||0)+1; else r.hold=0;
   target*=invRivMul(); r.rev+=(target-r.rev)*RIV.lag; if(r.rev<base*0.8)r.rev=base*0.8;
+  r.rh=r.rh||[]; r.rh.push(Math.round(r.rev*10)/10); if(r.rh.length>RIV.buyDays)r.rh.shift();
 }
 function rivalEvent(){
   var r=S.riv; if(r.bought||S.day<RIV.evFrom||S.day-r.ev<RIV.evGap||Math.random()>RIV.evP)return;
@@ -3685,7 +3688,7 @@ function diarySkip(n){
       if(!acc)acc=open();
       simRest(E,skipEffG()); endDay(); PENDING=false;
       var ds=LASTSUM.ds, rv=ds.rev.yarn+ds.rev.cloth, cut=mgr?rv*CALK.mgrCut:0; if(cut){ S.money-=cut; }
-      acc.days++; done++; acc.rev.yarn+=ds.rev.yarn; acc.rev.cloth+=ds.rev.cloth; acc.sold.yarn+=ds.sold.yarn; acc.sold.cloth+=ds.sold.cloth; acc.wool+=ds.exp.wool; acc.wages+=ds.exp.wages; acc.interest+=ds.exp.interest; acc.cut+=cut; acc.mk+=ds.mk||0; acc.div+=ds.div||0; acc.oth+=(ds.exp.trade||0)+(ds.exp.upk||0); acc.tax+=ds.exp.tax||0; acc.build+=ds.exp.build||0;
+      acc.days++; done++; acc.rev.yarn+=ds.rev.yarn; acc.rev.cloth+=ds.rev.cloth; acc.sold.yarn+=ds.sold.yarn; acc.sold.cloth+=ds.sold.cloth; acc.wool+=ds.exp.wool; acc.wages+=ds.exp.wages; acc.interest+=ds.exp.interest; acc.cut+=cut; acc.mk+=ds.mk||0; acc.div+=ds.div||0; acc.oth+=(ds.exp.trade||0)+(ds.exp.upk||0)+(ds.exp.idle||0); acc.tax+=ds.exp.tax||0; acc.build+=ds.exp.build||0;
       if(LASTSUM.tomorrow&&acc.ev.indexOf(LASTSUM.tomorrow)<0)acc.ev.push(LASTSUM.tomorrow);
       if(c.newRum&&c.newRum.length){ c.newRum.forEach(function(t){ acc.ev.push('\u261E '+L2(t)); }); c.newRum=[]; }
       if(acc.days>=CAL.wk)close();
@@ -5110,7 +5113,7 @@ DRM.push({name:'mill',
   mill:function(c){ var lv=miLv(c), s=MILLK.steps[lv], h='<p class="'+(lv<3?'bad':'good')+'" style="margin:2px 0">'+T2('Мануфактура поднята: ','Mill restored: ')+lv+T2(' из 3. ',' of 3. ')+(lv?'':T2('Пока она стоит и ест '+fmt(MILLK.idle)+' в день.','For now it stands idle and costs '+fmt(MILLK.idle)+' a day.'))+'</p>';
     if(s){ var why=miWhy(c); h+='<button class="btn"'+(why?' disabled':'')+' data-act="draft" data-k="mill" data-m="mill" data-c="'+c+'">'+L2(s.n)+' · '+fmt(s.money)+(s.cloth?' + '+s.cloth+' '+T2('ткани','cloth'):'')+'</button>'+(why?'<small class="dim"> '+why+'</small>':''); } return h; },
   act:function(d){ var c=d.c; if(!mkS().bought[c]||miWhy(c))return; var s=MILLK.steps[miLv(c)]; spend(s.money,'build'); S.stock.cloth-=s.cloth; fineClamp(); miS()[c]=miLv(c)+1; },
-  day:function(){ Object.keys(mkS().bought).forEach(function(c){ if(mkS().bought[c]&&!miLv(c)){ S.money-=MILLK.idle; } }); }
+  idle:function(){ return MILLK.idle*Object.keys(mkS().bought).filter(function(c){ return mkS().bought[c]&&!miLv(c); }).length; }
 });
 /* ЧЕРНОВИК 4: большой фабрике не хватает шерсти с рынка */
 var WOOLK={market:1500, per:1500, farms:[
