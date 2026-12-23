@@ -1,5 +1,5 @@
 /* ---------- home workers (putting-out), era wool price, tax & upkeep ---------- */
-var HWK={spinT:12,weaveT:18,payY:0.4,payC:1.0};
+var HWK={spinT:12,weaveT:18,payY:0.4,payC:0.4};
 var HWON={spin:0,weave:0};
 function hwAt(k){ for(var i=0;i<S.workers.length;i++){ var w=S.workers[i]; if(w.home===k&&!(w.sick>S.day))return w; } return null; }
 function hwHired(k){ return S.workers.some(function(w){return w.home===k;}); }
