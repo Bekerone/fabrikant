@@ -101,7 +101,7 @@ function update(){ checkTasks();
 }
 function renderLog(){ if(DLG==='news')renderDlg(); }
 function tinfo(){
-  var pw='Энергия: '+(S.puse||0)+' из '+(S.pcap||0)+' ед. ';
+  var q=uiPowStat(), pw='Энергия: '+(q.use||0)+' из '+(q.cap||0)+' ед. ';
   if(!HOV)return pw+'Коснитесь клетки пола, чтобы поставить выбранное.';
   var x=HOV[0], y=HOV[1], c=cell(x,y), pos=' ('+(x+1)+','+(y+1)+')';
   if(!c)return pw+'Пустая клетка'+pos;
