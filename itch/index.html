@@ -535,6 +535,8 @@ body.titlemode #titlebg{display:block;position:absolute;left:0;top:0;z-index:9;i
 .lb{display:none}
 /* clock, purse, speed */
 .hud.tr{top:8px;right:8px;width:calc(56*var(--p));min-width:0;display:block;cursor:default;filter:drop-shadow(0 3px 0 #2a162044)}
+#uipow{display:block;min-width:0;height:auto;margin-top:4px;padding:3px 8px;text-align:center;white-space:nowrap;font:400 15px/17px var(--f-px);background:#f7e7c1;color:#3b2a1f;border:2px solid #7a4a2c;border-radius:4px}#uipow small{display:block;font:500 12px/14px var(--f-body)}#uipow.bad{background:#f3c4b0;color:#7a1f14}#uipow[hidden]{display:none!important}
+@media (max-height:460px){#uipow{position:absolute;right:calc(100% + 6px);bottom:0;margin:0}}
 #uidial{display:block;width:calc(46*var(--p));height:calc(46*var(--p));margin:0 auto calc(-7*var(--p));image-rendering:pixelated;position:relative;z-index:1}
 .hud.tr .clock{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:0;border:calc(5*var(--p)) solid transparent;border-image:var(--v-plate) 8 fill/calc(8*var(--p));padding:0 0 1px;color:#3a1420}
 .hud.tr .clock .d{white-space:nowrap;display:flex;align-items:center;gap:5px;font:400 20px/20px var(--f-px);color:#3a1420}
@@ -917,6 +919,7 @@ body.touch.ctrl-pad .pad{padding-right:calc(18*var(--p) + 14px)}
         <button class="btn" data-act="speed" data-v="3" aria-label="×3" data-tip="×3">×3</button>
       </div>
       <div class="res money"><span id="money" data-bind="money"></span></div>
+      <div class="res" id="uipow" hidden></div>
     </div>
     <div class="enflask" id="uien" tabindex="0"><i></i><b data-bind="enp"></b></div>
 
@@ -5077,10 +5080,10 @@ function drCap(c,p){ var t=drTaste(c), D=MKC[c].D[p]; if(p!=='cloth'||!t)return 
 function drAsk(q){ var d=drS(); if(!d.pop.some(function(e){ return e.m===q.m&&e.id===q.id; })){ d.pop.push(q); calS().sig=1; } }
 function drView(){ var q=drS().pop[0]; if(!q)return null; var m=DRM.filter(function(x){ return x.name===q.m; })[0]; return m?m.popup(q):null; }
 function drPopup(){ if(!S.dr||!S.dr.pop.length||MODE!=='walk'||DLG)return false; openDlg('draft'); return true; }
-function drChoose(i){ var v=drView(), d=drS(); if(!v){ d.pop.shift(); return true; } var o=v.o[i]; if(!o||S.money<o[1])return false; var q=d.pop.shift(); if(o[1])spend(o[1],'build'); if(o[2])o[2](q); save(); return true; }
+function drChoose(i){ var v=drView(), d=drS(); if(!v){ d.pop.shift(); return true; } var o=v.o[i]; if(!o||(o[1]>0&&S.money<o[1]))return false; var q=d.pop.shift(); if(o[1])spend(o[1],'build'); if(o[2])o[2](q); save(); return true; }
 function drAct(d){ if(d.k==='pop'){ if(drChoose(+d.i)){ if(drS().pop.length)renderDlg(); else closeDlg(); } return; } DRM.forEach(function(m){ if(m.name===d.m&&m.act)m.act(d); }); save(); renderDlg(); }
 function dDraft(){ var v=drView(); if(!v){ drS().pop.shift(); return '<button class="btn pri" data-act="close">'+T2('Дальше','Continue')+'</button>'; }
-  return '<div class="dhead"><h2>'+v.t+'</h2></div><p>'+v.x+'</p>'+v.o.map(function(o,i){ return '<button class="btn'+(i?'':' pri')+'"'+(S.money<o[1]?' disabled':'')+' data-act="draft" data-k="pop" data-i="'+i+'" style="display:block;width:100%;margin:6px 0">'+o[0]+(o[1]?' · '+fmt(o[1]):'')+'</button>'; }).join(''); }
+  return '<div class="dhead"><h2>'+v.t+'</h2></div><p>'+v.x+'</p>'+v.o.map(function(o,i){ return '<button class="btn'+(i?'':' pri')+'"'+(o[1]>0&&S.money<o[1]?' disabled':'')+' data-act="draft" data-k="pop" data-i="'+i+'" style="display:block;width:100%;margin:6px 0">'+o[0]+(o[1]?' · '+fmt(o[1]):'')+'</button>'; }).join(''); }
 DBUILD.draft=dDraft;
 function drDay(){ drEach('day'); }
 /* победа: 50% рынка, не меньше трёх городов по 20%, семь дней подряд */
@@ -5121,7 +5124,7 @@ function woLimit(){ return WOOLK.market+WOOLK.per*woS().n; }
 function woNextOk(){ var f=WOOLK.farms[woS().n]; return !!f&&(!f.ag||!!mkS().ag[f.ag]); }
 DRM.push({name:'wool',
   woolUsed:function(){ woS().used++; return 0; },
-  woolStop:function(){ var w=woS(); if(w.used<woLimit())return ''; if(woNextOk()&&S.day>=w.next){ w.next=S.day+5; drAsk({m:'wool',id:'farm'+w.n}); } if(!w.told||w.told<S.day){ w.told=S.day+1; note(T2('Шерсть на рынке кончилась: сегодня больше не купить.','The wool market is sold out for today.')); } return 'stop'; },
+  woolStop:function(){ var w=woS(); if(w.used<woLimit())return ''; if(woNextOk()&&S.day>=w.next&&S.money>=WOOLK.farms[w.n].cost){ w.next=S.day+5; drAsk({m:'wool',id:'farm'+w.n}); } if(!w.told||w.told<S.day){ w.told=S.day+1; note(T2('Шерсть на рынке кончилась: сегодня больше не купить.','The wool market is sold out for today.')); } return 'stop'; },
   day:function(){ woS().used=0; },
   popup:function(){ var w=woS(), f=WOOLK.farms[w.n]; if(!f)return null; return {t:T2('Фабрике мало шерсти','The mill needs more wool'),x:T2('Рынок даёт вам не больше '+woLimit()+' шерсти в день, и станки стоят. Можно договориться напрямую: '+L2(f.n)+' даст ещё '+WOOLK.per+' в день.','The market sells you no more than '+woLimit()+' wool a day and the machines stand idle. You can deal directly: '+L2(f.n)+' will add '+WOOLK.per+' a day.'),o:[[T2('Заключить договор','Sign the deal'),f.cost,function(){ woS().n++; }],[T2('Пока обойдусь','Not now'),0,null]]}; },
   head:function(){ var f=WOOLK.farms[woS().n]; return '<p class="dim" style="margin:4px 0">'+T2('Шерсть для фабрики: сегодня взято ','Mill wool: taken today ')+Math.round(woS().used)+T2(' из ',' of ')+woLimit()+(f?' · '+T2('следующий договор: ','next deal: ')+L2(f.n)+' ('+fmt(f.cost)+(f.ag&&!mkS().ag[f.ag]?', '+T2('нужен агент: ','agent needed: ')+mkName(f.ag):'')+')':'')+'</p>'; }
@@ -9347,10 +9350,16 @@ function uiStrip(b){ var sm=b.querySelector('small'), im=b.querySelector('.ti'),
 function uiTools(){ var fab=P.sc==='factory'; document.body.classList.toggle('infab',fab); [].forEach.call(document.querySelectorAll('#tools .tool'),function(b){ if(!b.classList.contains('uslot'))uiStrip(b); }); uiPage(); }
 function uiPage(){ document.body.classList.toggle('uitoolpg',P.sc==='factory'&&UIS.page==='tools'); }
 function uiHud(){ var k=Math.round(Math.max(0,Math.min(1,S.dayT/DAY))*60)/60, s=calInfo(S.day).s, o=k.toFixed(3)+','+s, c=document.getElementById('uidial'); if(c&&o!==UISKY){ UISKY=o; var g=c.getContext('2d'); g.clearRect(0,0,46,46); g.drawImage(spxPx('v_dial',0,o).canvas(),0,0); var se=document.getElementById('uisea'); if(se)se.className='sea s'+s; }
+  uiPow();
   var f=document.getElementById('uien'); if(f){ var e=Math.max(0,Math.min(1,S.en/enMax())), i=f.querySelector('i'), h=Math.round(e*52); if(i.dataset.h!==String(h)){ i.dataset.h=h; i.style.setProperty('--h',h); i.className=e>0.5?'g':e>0.2?'y':'r'; f.classList.toggle('low',e<=0.2); } }
   if(uiHud.l!==LANG){ uiHud.l=LANG; [].forEach.call(document.querySelectorAll('#uitray [data-act]'),function(b){ var n=uiActName(b.dataset.act); b.setAttribute('aria-label',n); b.querySelector('.lb').textContent=n; }); [].forEach.call(document.querySelectorAll('.uflip'),function(b){ var n=b.closest('.lcol')?T2('Вещи и окна','Bag and windows'):T2('Инструменты','Tools'); b.setAttribute('aria-label',n); b.dataset.tip=n; }); [['ok','Поставить','Place'],['rot','Повернуть','Rotate'],['no','Отмена','Cancel']].forEach(function(q){ var e=document.querySelector('#fconf [data-f='+q[0]+']'); if(e)e.setAttribute('aria-label',T2(q[1],q[2])); }); }
   var mk=document.querySelector('#uitray [data-act=markets]'); if(mk)mk.hidden=!uiMkOpen(); var bd=document.getElementById('uibadge'), n=skFree(); if(bd){ bd.hidden=n<=0; if(bd.textContent!==String(n))bd.textContent=n; }
   var tl=document.getElementById('tools'); if(tl)document.querySelector('.lcol').classList.toggle('ovf',tl.scrollWidth>tl.clientWidth+4); }
+/* the mill's power plate: what the water wheels give and what the machines ask for */
+function uiPowStat(){ computePower(); var use=0, off=0; forCells(function(c){ if(!isMachine(c))return; use+=c.v==='power'?8:c.v==='jacq'?6:DEF[c.type].cons; if(!c.pw)off++; }); return {cap:S.pcap, use:use, off:off}; }
+function uiPow(){ var e=document.getElementById('uipow'); if(!e)return; var on=P.sc==='factory'; e.hidden=!on; if(!on)return;
+  var q=uiPowStat(), bad=q.use>q.cap||q.off>0, sub=(q.off?T2('без привода: ','no drive: ')+q.off+'<br>':'')+(q.use>q.cap?T2('не хватает: ','short by: ')+(q.use-q.cap):T2('запас: ','spare: ')+(q.cap-q.use));
+  var h=T2('Энергия ','Power ')+q.use+' / '+q.cap+'<small>'+sub+'</small>'; if(e.dataset.h!==h){ e.dataset.h=h; e.innerHTML=h; e.classList.toggle('bad',bad); e.dataset.tip=T2('Станки берут '+q.use+', колёса дают '+q.cap+'. Одно водяное колесо даёт 10, паровая машина 30.','Machines take '+q.use+', the wheels give '+q.cap+'. A water wheel gives 10, a steam engine 30.'); } }
 function uiPrompt(){ var e=document.getElementById('prompt'); if(!e||e.hidden)return; if(/^\[E\] /.test(e.textContent)&&!e.querySelector('kbd')){ var t=e.textContent.slice(4); e.innerHTML='<kbd>E</kbd><span></span>'; e.lastChild.textContent=t; }
   var r=cvs.getBoundingClientRect(), st=document.getElementById('stage').getBoundingClientRect(), k=r.width/VW, w=e.offsetWidth, h=e.offsetHeight, x=(P.x-camX)*k+r.left-st.left, y=(P.y-camY-35)*k+r.top-st.top, X=Math.max(6,Math.min(st.width-w-6,x-w/2)), Y=Math.max(6,y-h); e.style.transform='translate('+Math.round(X)+'px,'+Math.round(Y)+'px)'; e.style.setProperty('--tx',Math.round(Math.max(16,Math.min(w-16,x-X)))+'px'); }
 /* ---- small plates with names, keys and long descriptions ---- */

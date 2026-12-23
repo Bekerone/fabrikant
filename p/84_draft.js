@@ -16,10 +16,10 @@ function drCap(c,p){ var t=drTaste(c), D=MKC[c].D[p]; if(p!=='cloth'||!t)return 
 function drAsk(q){ var d=drS(); if(!d.pop.some(function(e){ return e.m===q.m&&e.id===q.id; })){ d.pop.push(q); calS().sig=1; } }
 function drView(){ var q=drS().pop[0]; if(!q)return null; var m=DRM.filter(function(x){ return x.name===q.m; })[0]; return m?m.popup(q):null; }
 function drPopup(){ if(!S.dr||!S.dr.pop.length||MODE!=='walk'||DLG)return false; openDlg('draft'); return true; }
-function drChoose(i){ var v=drView(), d=drS(); if(!v){ d.pop.shift(); return true; } var o=v.o[i]; if(!o||S.money<o[1])return false; var q=d.pop.shift(); if(o[1])spend(o[1],'build'); if(o[2])o[2](q); save(); return true; }
+function drChoose(i){ var v=drView(), d=drS(); if(!v){ d.pop.shift(); return true; } var o=v.o[i]; if(!o||(o[1]>0&&S.money<o[1]))return false; var q=d.pop.shift(); if(o[1])spend(o[1],'build'); if(o[2])o[2](q); save(); return true; }
 function drAct(d){ if(d.k==='pop'){ if(drChoose(+d.i)){ if(drS().pop.length)renderDlg(); else closeDlg(); } return; } DRM.forEach(function(m){ if(m.name===d.m&&m.act)m.act(d); }); save(); renderDlg(); }
 function dDraft(){ var v=drView(); if(!v){ drS().pop.shift(); return '<button class="btn pri" data-act="close">'+T2('Дальше','Continue')+'</button>'; }
-  return '<div class="dhead"><h2>'+v.t+'</h2></div><p>'+v.x+'</p>'+v.o.map(function(o,i){ return '<button class="btn'+(i?'':' pri')+'"'+(S.money<o[1]?' disabled':'')+' data-act="draft" data-k="pop" data-i="'+i+'" style="display:block;width:100%;margin:6px 0">'+o[0]+(o[1]?' · '+fmt(o[1]):'')+'</button>'; }).join(''); }
+  return '<div class="dhead"><h2>'+v.t+'</h2></div><p>'+v.x+'</p>'+v.o.map(function(o,i){ return '<button class="btn'+(i?'':' pri')+'"'+(o[1]>0&&S.money<o[1]?' disabled':'')+' data-act="draft" data-k="pop" data-i="'+i+'" style="display:block;width:100%;margin:6px 0">'+o[0]+(o[1]?' · '+fmt(o[1]):'')+'</button>'; }).join(''); }
 DBUILD.draft=dDraft;
 function drDay(){ drEach('day'); }
 /* победа: 50% рынка, не меньше трёх городов по 20%, семь дней подряд */

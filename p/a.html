@@ -534,6 +534,8 @@ body.titlemode #titlebg{display:block;position:absolute;left:0;top:0;z-index:9;i
 .lb{display:none}
 /* clock, purse, speed */
 .hud.tr{top:8px;right:8px;width:calc(56*var(--p));min-width:0;display:block;cursor:default;filter:drop-shadow(0 3px 0 #2a162044)}
+#uipow{display:block;min-width:0;height:auto;margin-top:4px;padding:3px 8px;text-align:center;white-space:nowrap;font:400 15px/17px var(--f-px);background:#f7e7c1;color:#3b2a1f;border:2px solid #7a4a2c;border-radius:4px}#uipow small{display:block;font:500 12px/14px var(--f-body)}#uipow.bad{background:#f3c4b0;color:#7a1f14}#uipow[hidden]{display:none!important}
+@media (max-height:460px){#uipow{position:absolute;right:calc(100% + 6px);bottom:0;margin:0}}
 #uidial{display:block;width:calc(46*var(--p));height:calc(46*var(--p));margin:0 auto calc(-7*var(--p));image-rendering:pixelated;position:relative;z-index:1}
 .hud.tr .clock{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:0;border:calc(5*var(--p)) solid transparent;border-image:var(--v-plate) 8 fill/calc(8*var(--p));padding:0 0 1px;color:#3a1420}
 .hud.tr .clock .d{white-space:nowrap;display:flex;align-items:center;gap:5px;font:400 20px/20px var(--f-px);color:#3a1420}
@@ -916,6 +918,7 @@ body.touch.ctrl-pad .pad{padding-right:calc(18*var(--p) + 14px)}
         <button class="btn" data-act="speed" data-v="3" aria-label="×3" data-tip="×3">×3</button>
       </div>
       <div class="res money"><span id="money" data-bind="money"></span></div>
+      <div class="res" id="uipow" hidden></div>
     </div>
     <div class="enflask" id="uien" tabindex="0"><i></i><b data-bind="enp"></b></div>
 
